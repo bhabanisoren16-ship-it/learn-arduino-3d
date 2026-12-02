@@ -129,7 +129,7 @@ class Arduino3DWorkbench {
   }
 
   // Crisp CAD dark edge lines for angular / planar meshes
-  addDarkEdges(mesh, thresholdAngle = 18, colorHex = 0x0a0d14, opacity = 0.85) {
+  addDarkEdges(mesh, thresholdAngle = 18, colorHex = 0x181d26, opacity = 0.52) {
     if (!mesh || !mesh.geometry) return null;
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(mesh.geometry, thresholdAngle),
@@ -143,8 +143,8 @@ class Arduino3DWorkbench {
     return edges;
   }
 
-  // Smooth inverted-hull CAD dark silhouette contour for curved/cylindrical instruments
-  addDarkSilhouette(mesh, thickness = 0.028, colorHex = 0x10131c, opacity = 0.68) {
+  // Smooth inverted-hull CAD dark silhouette contour for closed smooth meshes
+  addDarkSilhouette(mesh, thickness = 0.020, colorHex = 0x1c212c, opacity = 0.40) {
     if (!mesh || !mesh.geometry) return null;
     const outlineGeo = mesh.geometry.clone();
     const pos = outlineGeo.attributes.position;
@@ -173,12 +173,12 @@ class Arduino3DWorkbench {
   }
 
   setupLighting() {
-    // 1. Controlled warm hemisphere light so dark components hold deep contrast
-    const hemiLight = new THREE.HemisphereLight(0xfff5e8, 0x6b5a47, 0.36);
+    // 1. Balanced warm hemisphere light so dark charcoal plastics show clear 3D shading
+    const hemiLight = new THREE.HemisphereLight(0xfff6eb, 0x8b7b66, 0.44);
     this.scene.add(hemiLight);
 
     // 2. High-precision Key Sunlight casting crisp shadows across breadboard and desk grid
-    const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.32);
+    const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.28);
     keyLight.position.set(-18, 36, -14);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 2048;
@@ -193,13 +193,13 @@ class Arduino3DWorkbench {
     keyLight.shadow.camera.bottom = -28;
     this.scene.add(keyLight);
 
-    // 3. Subtle Cool Fill Light for crisp volumetric form separation
-    const fillLight = new THREE.DirectionalLight(0x88aad0, 0.24);
+    // 3. Soft Cool Fill Light from opposite side so left/front vertical faces never crush to black
+    const fillLight = new THREE.DirectionalLight(0x9fb8d8, 0.34);
     fillLight.position.set(24, 20, 24);
     this.scene.add(fillLight);
 
     // 4. Back Specular Rim Light to catch metallic edges on USB, pins, and components
-    const rimLight = new THREE.DirectionalLight(0xfffaf0, 0.28);
+    const rimLight = new THREE.DirectionalLight(0xfffaf0, 0.32);
     rimLight.position.set(-8, 22, -26);
     this.scene.add(rimLight);
   }
@@ -212,8 +212,8 @@ class Arduino3DWorkbench {
 
       const envScene = new THREE.Scene();
       const skyGeo = new THREE.SphereGeometry(100, 32, 16);
-      // Deep studio dome keeps reflections rich without milky surface wash
-      const skyMat = new THREE.MeshBasicMaterial({ color: 0x0a0d14, side: THREE.BackSide });
+      // Balanced slate studio dome illuminates dark plastics & brushed steel naturally without black crush
+      const skyMat = new THREE.MeshBasicMaterial({ color: this.c(0x525d73), side: THREE.BackSide });
       envScene.add(new THREE.Mesh(skyGeo, skyMat));
 
       // Key Warm Softbox Studio Panel (angled off-axis for crisp specular highlights)
@@ -769,7 +769,7 @@ class Arduino3DWorkbench {
     this.boardGroup.position.set(-9.5, 0.35, 0);
 
     // 0. Rubber Standoff Feet Under Mounting Holes
-    const footMat = new THREE.MeshStandardMaterial({ color: this.c(0x0c0e12), roughness: 0.85 });
+    const footMat = new THREE.MeshStandardMaterial({ color: this.c(0x2d323e), roughness: 0.8 });
     const footGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.35, 16);
     const footPositions = [
       { x: -5.7, z: -8.0 },
@@ -784,11 +784,11 @@ class Arduino3DWorkbench {
       this.boardGroup.add(foot);
     });
 
-    // 1. PCB Solid Body - Deep Charcoal FR-4 Core Edge (#1A1D24)
+    // 1. PCB Solid Body - Realistic Dark FR-4 Edge (#363A44)
     const pcbBodyMat = new THREE.MeshStandardMaterial({
-      color: this.c(0x1a1d24),
-      roughness: 0.72,
-      metalness: 0.05
+      color: this.c(0x363a44),
+      roughness: 0.65,
+      metalness: 0.04
     });
 
     const pcbGeo = new THREE.BoxGeometry(14, 0.6, 20);
@@ -796,7 +796,7 @@ class Arduino3DWorkbench {
     pcb.position.y = 0.3;
     pcb.castShadow = true;
     pcb.receiveShadow = true;
-    this.addDarkEdges(pcb, 18, 0x05070a, 0.92);
+    this.addDarkEdges(pcb, 18, 0x161b24, 0.52);
     this.boardGroup.add(pcb);
 
     // 2. High-Precision Vector Silkscreen Top Plate with Satin Solder Mask Finish
@@ -813,76 +813,76 @@ class Arduino3DWorkbench {
     silkscreenPlate.receiveShadow = true;
     this.boardGroup.add(silkscreenPlate);
 
-    // 3. USB Type-B Port - Brushed Stainless Steel with Dark Contour Edges, Chamfers & Latches
+    // 3. USB Type-B Port - Brushed Stainless Steel with Flush Recessed Interior & Clean Edges
     const usbGroup = new THREE.Group();
     usbGroup.position.set(-4.5, 1.7, -8.6);
 
     const usbMat = new THREE.MeshStandardMaterial({
-      color: this.c(0xb2b6be),
-      roughness: 0.24,
-      metalness: 0.85
+      color: this.c(0xbcc0c8),
+      roughness: 0.25,
+      metalness: 0.80
     });
 
     const usbShell = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.0, 4.0), usbMat);
     usbShell.castShadow = true;
     usbShell.receiveShadow = true;
-    this.addDarkEdges(usbShell, 18, 0x0d1016, 0.88);
+    this.addDarkEdges(usbShell, 18, 0x242934, 0.55);
     usbGroup.add(usbShell);
 
     // Top Chamfer Corners Detail
-    const chamferMat = new THREE.MeshStandardMaterial({ color: this.c(0x888d96), roughness: 0.28, metalness: 0.8 });
+    const chamferMat = new THREE.MeshStandardMaterial({ color: this.c(0x989da6), roughness: 0.28, metalness: 0.78 });
     [-1.65, 1.65].forEach(cx => {
       const ch = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 4.02), chamferMat);
       ch.position.set(cx, 1.35, 0);
       ch.rotation.z = Math.PI / 4;
-      this.addDarkEdges(ch, 25, 0x0d1016, 0.65);
+      this.addDarkEdges(ch, 25, 0x242934, 0.42);
       usbGroup.add(ch);
     });
 
-    // Top Spring Latch Detents (2 dark recessed notches on top)
-    const latchDetentMat = new THREE.MeshStandardMaterial({ color: this.c(0x3a3f4a), roughness: 0.45, metalness: 0.55 });
+    // Top Spring Latch Detents (2 subtle recessed notches on top)
+    const latchDetentMat = new THREE.MeshStandardMaterial({ color: this.c(0x525866), roughness: 0.45, metalness: 0.5 });
     [-0.75, 0.75].forEach(lx => {
       const detent = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.10, 0.85), latchDetentMat);
       detent.position.set(lx, 1.51, -0.6);
-      this.addDarkEdges(detent, 18, 0x090b10, 0.8);
+      this.addDarkEdges(detent, 18, 0x1e222b, 0.5);
       usbGroup.add(detent);
     });
 
-    // Dark cavity interior (#07090d)
-    const cavityMat = new THREE.MeshStandardMaterial({ color: this.c(0x07090d), roughness: 0.95 });
-    const cavity = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 0.5), cavityMat);
-    cavity.position.set(0, 0, -2.01);
+    // Flush Recessed Dark Interior Cavity (#1C2029, recessed cleanly flush at z = -1.80)
+    const cavityMat = new THREE.MeshStandardMaterial({ color: this.c(0x1c2029), roughness: 0.9 });
+    const cavity = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.1, 0.41), cavityMat);
+    cavity.position.set(0, 0, -1.80);
     usbGroup.add(cavity);
 
     // White nylon tongue inside
     const tongueMat = new THREE.MeshStandardMaterial({ color: this.c(0xe2e8f0), roughness: 0.4 });
-    const tongue = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.35, 1.8), tongueMat);
-    tongue.position.set(0, -0.25, -1.2);
+    const tongue = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.35, 1.4), tongueMat);
+    tongue.position.set(0, -0.25, -1.25);
     usbGroup.add(tongue);
 
     // 4 Gold Spring Contact Pins on tongue
     const goldContactMat = new THREE.MeshStandardMaterial({ color: this.c(0xd4af37), metalness: 0.9, roughness: 0.15 });
     [-0.6, -0.2, 0.2, 0.6].forEach(px => {
-      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 1.2), goldContactMat);
-      pin.position.set(px, -0.06, -1.2);
+      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 1.0), goldContactMat);
+      pin.position.set(px, -0.06, -1.25);
       usbGroup.add(pin);
     });
 
     this.boardGroup.add(usbGroup);
 
-    // 4. DC Power Barrel Jack - Deep Obsidian Black (#0F1218) with Crisp Edge Lines & Center Gold Pin
+    // 4. DC Power Barrel Jack - Rich Dark Graphite (#343A46) with Visible Bevel & Center Gold Pin
     const dcGroup = new THREE.Group();
     dcGroup.position.set(4.5, 1.6, -8.4);
 
-    const dcMat = new THREE.MeshStandardMaterial({ color: this.c(0x0f1218), roughness: 0.65 });
+    const dcMat = new THREE.MeshStandardMaterial({ color: this.c(0x343a46), roughness: 0.58 });
     const dcBody = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.8, 4.4), dcMat);
     dcBody.castShadow = true;
-    this.addDarkEdges(dcBody, 18, 0x040507, 0.9);
+    this.addDarkEdges(dcBody, 18, 0x161a24, 0.55);
     dcGroup.add(dcBody);
 
     const barrelCollar = new THREE.Mesh(
       new THREE.CylinderGeometry(1.25, 1.25, 0.5, 24),
-      new THREE.MeshStandardMaterial({ color: this.c(0x161922), roughness: 0.55 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x282d38), roughness: 0.55 })
     );
     barrelCollar.rotation.x = Math.PI / 2;
     barrelCollar.position.set(0, 0, -2.21);
@@ -890,7 +890,7 @@ class Arduino3DWorkbench {
 
     const barrelHole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.95, 0.95, 0.52, 24),
-      new THREE.MeshStandardMaterial({ color: this.c(0x030406), roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x0c0e14), roughness: 0.92 })
     );
     barrelHole.rotation.x = Math.PI / 2;
     barrelHole.position.set(0, 0, -2.22);
@@ -907,28 +907,28 @@ class Arduino3DWorkbench {
 
     this.boardGroup.add(dcGroup);
 
-    // 5. ATmega328P DIP-28 IC in Dual-Wipe Socket
+    // 5. ATmega328P DIP-28 IC in Dual-Wipe Socket (Legible Dark Graphite Epoxy #353C48)
     const icGroup = new THREE.Group();
     icGroup.position.set(0.5, 0.6, 3.0);
 
     const socket = new THREE.Mesh(
       new THREE.BoxGeometry(2.8, 0.45, 9.4),
-      new THREE.MeshStandardMaterial({ color: this.c(0x090b0f), roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x242934), roughness: 0.72 })
     );
     socket.position.y = 0.22;
-    this.addDarkEdges(socket, 18, 0x020304, 0.85);
+    this.addDarkEdges(socket, 18, 0x12151c, 0.5);
     icGroup.add(socket);
 
-    const icMat = new THREE.MeshStandardMaterial({ color: this.c(0x14171f), roughness: 0.6 });
+    const icMat = new THREE.MeshStandardMaterial({ color: this.c(0x353c48), roughness: 0.55 });
     const ic = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.75, 9.0), icMat);
     ic.position.y = 0.65;
     ic.castShadow = true;
-    this.addDarkEdges(ic, 18, 0x040508, 0.9);
+    this.addDarkEdges(ic, 18, 0x161a24, 0.55);
     icGroup.add(ic);
 
     const notch = new THREE.Mesh(
       new THREE.CylinderGeometry(0.35, 0.35, 0.25, 16, 1, false, 0, Math.PI),
-      new THREE.MeshBasicMaterial({ color: this.c(0x050609) })
+      new THREE.MeshBasicMaterial({ color: this.c(0x161a22) })
     );
     notch.position.set(0, 1.03, -4.3);
     icGroup.add(notch);
@@ -936,7 +936,7 @@ class Arduino3DWorkbench {
     // Pin 1 Circular Dot Indent
     const dotIndent = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12),
-      new THREE.MeshBasicMaterial({ color: this.c(0x050609) })
+      new THREE.MeshBasicMaterial({ color: this.c(0x161a22) })
     );
     dotIndent.position.set(-0.8, 1.03, -4.0);
     icGroup.add(dotIndent);
@@ -989,63 +989,55 @@ class Arduino3DWorkbench {
     }
     this.boardGroup.add(icGroup);
 
-    // 6. 16 MHz Silver Metal Canister Crystal (HC-49/S) - Brushed Nickel Can with Dark Contours
+    // 6. 16 MHz Silver Metal Canister Crystal (HC-49/S) - Clean Brushed Nickel Can
     const oscGroup = new THREE.Group();
     oscGroup.position.set(-1.8, 0.95, -4.5);
 
-    // Dark neoprene insulating spacer underneath
     const spacer = new THREE.Mesh(
       new THREE.BoxGeometry(1.0, 0.15, 2.8),
-      new THREE.MeshStandardMaterial({ color: this.c(0x0c0e13), roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x282d38), roughness: 0.85 })
     );
     spacer.position.y = -0.3;
     oscGroup.add(spacer);
 
-    const oscMat = new THREE.MeshStandardMaterial({ color: this.c(0xaeb5c2), metalness: 0.85, roughness: 0.2 });
+    const oscMat = new THREE.MeshStandardMaterial({ color: this.c(0xc2c8d2), metalness: 0.78, roughness: 0.22 });
     const oscBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 2.0), oscMat);
     oscBody.castShadow = true;
-    this.addDarkEdges(oscBody, 18, 0x141821, 0.75);
+    this.addDarkEdges(oscBody, 18, 0x2a313e, 0.45);
     oscGroup.add(oscBody);
 
     const oscEnd1 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.7, 16), oscMat);
     oscEnd1.position.z = -1.0;
-    this.addDarkSilhouette(oscEnd1, 0.02, 0x141821, 0.6);
     oscGroup.add(oscEnd1);
 
     const oscEnd2 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.7, 16), oscMat);
     oscEnd2.position.z = 1.0;
-    this.addDarkSilhouette(oscEnd2, 0.02, 0x141821, 0.6);
     oscGroup.add(oscEnd2);
 
     this.boardGroup.add(oscGroup);
 
-    // 7. Dual Aluminum Capacitors - Deep Black Sleeve, Dark Contour & Recessed Cross Score Vent '+'
+    // 7. Dual Aluminum Capacitors - Dark Graphite Sleeve (#2E3542), Spun Top & Recessed '+' Vent
     const buildCapacitor = (cx, cz) => {
       const capGrp = new THREE.Group();
       capGrp.position.set(cx, 1.4, cz);
 
-      // Deep black vinyl shrink-wrap cylinder sleeve
-      const sleeveMat = new THREE.MeshStandardMaterial({ color: this.c(0x101319), roughness: 0.55 });
+      const sleeveMat = new THREE.MeshStandardMaterial({ color: this.c(0x2e3542), roughness: 0.52 });
       const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.55, 32), sleeveMat);
       sleeve.castShadow = true;
-      this.addDarkSilhouette(sleeve, 0.025, 0x050608, 0.75);
       capGrp.add(sleeve);
 
-      // Polarity stripe along one side
-      const stripeMat = new THREE.MeshStandardMaterial({ color: this.c(0x9aa4b4), roughness: 0.4 });
+      const stripeMat = new THREE.MeshStandardMaterial({ color: this.c(0xb4bcc8), roughness: 0.4 });
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.56, 0.08), stripeMat);
       stripe.position.set(0.78, 0, 0);
       capGrp.add(stripe);
 
-      // Spun aluminum top cap disc with dark outer bevel rim
-      const alumMat = new THREE.MeshStandardMaterial({ color: this.c(0xb6bdc8), metalness: 0.82, roughness: 0.24 });
+      const alumMat = new THREE.MeshStandardMaterial({ color: this.c(0xc6ccd6), metalness: 0.80, roughness: 0.22 });
       const topDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.08, 32), alumMat);
       topDisc.position.y = 0.8;
       topDisc.castShadow = true;
       capGrp.add(topDisc);
 
-      // Embossed dark cross score relief vent '+' on top
-      const ventMat = new THREE.MeshStandardMaterial({ color: this.c(0x363c48), metalness: 0.5, roughness: 0.5 });
+      const ventMat = new THREE.MeshStandardMaterial({ color: this.c(0x454d5c), metalness: 0.45, roughness: 0.5 });
       const vent1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 1.2), ventMat);
       vent1.position.y = 0.845;
       capGrp.add(vent1);
@@ -1060,37 +1052,36 @@ class Arduino3DWorkbench {
     this.boardGroup.add(buildCapacitor(2.0, -2.5));
 
     // 8. 5V Voltage Regulator (DPAK)
-    const vreg = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 1.6), new THREE.MeshStandardMaterial({ color: this.c(0x111318), roughness: 0.65 }));
+    const vreg = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 1.6), new THREE.MeshStandardMaterial({ color: this.c(0x2f3542), roughness: 0.58 }));
     vreg.position.set(4.5, 0.88, -4.5);
-    this.addDarkEdges(vreg, 18, 0x040507, 0.85);
+    this.addDarkEdges(vreg, 18, 0x161a24, 0.52);
     this.boardGroup.add(vreg);
 
-    const vregTab = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.18, 0.6), new THREE.MeshStandardMaterial({ color: this.c(0x949aa6), metalness: 0.72, roughness: 0.25 }));
+    const vregTab = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.18, 0.6), new THREE.MeshStandardMaterial({ color: this.c(0xa2a9b6), metalness: 0.72, roughness: 0.25 }));
     vregTab.position.set(4.5, 0.98, -5.4);
-    this.addDarkEdges(vregTab, 18, 0x161a24, 0.7);
+    this.addDarkEdges(vregTab, 18, 0x222733, 0.48);
     this.boardGroup.add(vregTab);
 
     // 9. Reset Tactile Pushbutton - Brushed Metal Housing & Deep Crimson Red Actuator
-    const btnBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.4), new THREE.MeshStandardMaterial({ color: this.c(0x8c929e), metalness: 0.65, roughness: 0.35 }));
+    const btnBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.4), new THREE.MeshStandardMaterial({ color: this.c(0x9ea5b2), metalness: 0.65, roughness: 0.35 }));
     btnBase.position.set(-5.2, 0.85, -4.5);
-    this.addDarkEdges(btnBase, 18, 0x141821, 0.85);
+    this.addDarkEdges(btnBase, 18, 0x202530, 0.52);
 
-    const btnCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.12, 20), new THREE.MeshStandardMaterial({ color: this.c(0x1a1e28), roughness: 0.7 }));
+    const btnCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.12, 20), new THREE.MeshStandardMaterial({ color: this.c(0x2e3442), roughness: 0.65 }));
     btnCollar.position.set(-5.2, 1.22, -4.5);
 
-    const btnCap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.5, 16), new THREE.MeshStandardMaterial({ color: this.c(0xb91c1c), roughness: 0.32 }));
+    const btnCap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.5, 16), new THREE.MeshStandardMaterial({ color: this.c(0xc82323), roughness: 0.32 }));
     btnCap.position.set(-5.2, 1.35, -4.5);
     btnCap.name = "ArduinoResetButton";
-    this.addDarkSilhouette(btnCap, 0.022, 0x1a0808, 0.7);
     this.resetButtonMesh = btnCap;
     this.boardGroup.add(btnBase);
     this.boardGroup.add(btnCollar);
     this.boardGroup.add(btnCap);
 
     // 10. ATmega16U2 USB SMD Chip
-    const u2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 1.5), new THREE.MeshStandardMaterial({ color: this.c(0x111318), roughness: 0.6 }));
+    const u2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 1.5), new THREE.MeshStandardMaterial({ color: this.c(0x2e3442), roughness: 0.55 }));
     u2.position.set(-1.8, 0.78, -7.5);
-    this.addDarkEdges(u2, 18, 0x040507, 0.85);
+    this.addDarkEdges(u2, 18, 0x161a24, 0.52);
     this.boardGroup.add(u2);
 
     // 11. ICSP Gold Pin Headers
@@ -1132,10 +1123,10 @@ class Arduino3DWorkbench {
   }
 
 buildICSPHeader(x, z) {
-    const baseMat = new THREE.MeshStandardMaterial({ color: this.c(0x11141c), roughness: 0.7 });
+    const baseMat = new THREE.MeshStandardMaterial({ color: this.c(0x2f3542), roughness: 0.62 });
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 1.6), baseMat);
     base.position.set(x, 0.71, z);
-    this.addDarkEdges(base, 18, 0x040508, 0.85);
+    this.addDarkEdges(base, 18, 0x141821, 0.55);
     this.boardGroup.add(base);
 
     const goldMat = new THREE.MeshStandardMaterial({ color: this.c(0xd4af37), metalness: 0.8, roughness: 0.25 });
@@ -1149,8 +1140,8 @@ buildICSPHeader(x, z) {
   }
 
   buildHeaderStrip(x, zStart, count, label, pinNames) {
-    const headerMat = new THREE.MeshStandardMaterial({ color: this.c(0x151821), roughness: 0.52 });
-    const holeMat = new THREE.MeshStandardMaterial({ color: this.c(0x040508), roughness: 0.95 });
+    const headerMat = new THREE.MeshStandardMaterial({ color: this.c(0x363d4b), roughness: 0.50 });
+    const holeMat = new THREE.MeshStandardMaterial({ color: this.c(0x0b0e14), roughness: 0.95 });
     const springMat = new THREE.MeshStandardMaterial({ color: this.c(0xd4af37), metalness: 0.85, roughness: 0.22 });
 
     const step = 0.85;
@@ -1161,7 +1152,7 @@ buildICSPHeader(x, z) {
       socket.position.set(x, 1.3, z);
       socket.castShadow = true;
       socket.receiveShadow = true;
-      this.addDarkEdges(socket, 18, 0x04060a, 0.85);
+      this.addDarkEdges(socket, 18, 0x181c26, 0.55);
       this.boardGroup.add(socket);
 
       const hole = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.15, 0.48), holeMat);
@@ -1224,17 +1215,16 @@ buildICSPHeader(x, z) {
 buildBreadboard() {
     this.breadboardGroup.position.set(9.5, 0.35, 0);
 
-    // 0. Dark Foam Adhesive Base Backing Layer Underneath (adds strong drop lip against cream grid)
-    const foamMat = new THREE.MeshStandardMaterial({ color: this.c(0x10131a), roughness: 0.88 });
-    const foam = new THREE.Mesh(new THREE.BoxGeometry(15.1, 0.36, 22.1), foamMat);
-    foam.position.y = -0.175;
+    // 0. Tucked Adhesive Base Pad Underneath (clean dark slate recess, never protrudes as black band)
+    const foamMat = new THREE.MeshStandardMaterial({ color: this.c(0x3a3f4a), roughness: 0.85 });
+    const foam = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.32, 21.5), foamMat);
+    foam.position.y = -0.16;
     foam.castShadow = true;
-    this.addDarkEdges(foam, 18, 0x050608, 0.9);
     this.breadboardGroup.add(foam);
 
-    // 1. Lower ABS Base with rich warm-slate side edge (#A69D8B) and crisp dark framing
+    // 1. Lower ABS Base with rich warm-slate side edge (#A89F8D) and balanced CAD framing
     const bbSideMat = new THREE.MeshStandardMaterial({
-      color: this.c(0xa69d8b),
+      color: this.c(0xa89f8d),
       roughness: 0.48
     });
 
@@ -1243,23 +1233,23 @@ buildBreadboard() {
     bb.position.y = 0.325;
     bb.castShadow = true;
     bb.receiveShadow = true;
-    this.addDarkEdges(bb, 18, 0x202531, 0.88);
+    this.addDarkEdges(bb, 18, 0x363d4b, 0.58);
     this.breadboardGroup.add(bb);
 
-    // 2. Upper Chamfer / Bevel Tier (#CFC7B5) with dark recessed seam & crisp contour
+    // 2. Upper Chamfer / Bevel Tier (#D0C8B6) with subtle shadow groove
     const seam = new THREE.Mesh(
       new THREE.BoxGeometry(14.95, 0.05, 21.95),
-      new THREE.MeshStandardMaterial({ color: this.c(0x3a352c), roughness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x5a5244), roughness: 0.78 })
     );
     seam.position.y = 0.655;
     this.breadboardGroup.add(seam);
 
-    const chamferMat = new THREE.MeshStandardMaterial({ color: this.c(0xcfc7b5), roughness: 0.42 });
+    const chamferMat = new THREE.MeshStandardMaterial({ color: this.c(0xd0c8b6), roughness: 0.42 });
     const chamferGeo = new THREE.BoxGeometry(14.8, 0.16, 21.8);
     const chamferMesh = new THREE.Mesh(chamferGeo, chamferMat);
     chamferMesh.position.y = 0.73;
     chamferMesh.castShadow = true;
-    this.addDarkEdges(chamferMesh, 18, 0x202531, 0.8);
+    this.addDarkEdges(chamferMesh, 18, 0x363d4b, 0.52);
     this.breadboardGroup.add(chamferMesh);
 
     // 3. High-Contrast Vector Silkscreen Top Plate
@@ -1477,14 +1467,14 @@ buildBreadboard() {
     potGroup.position.set(posX, h10.y, h10.z);
     potGroup.name = "PotentiometerGroup";
 
-    // 0. Dark Recessed Bottom Plinth Skirt for strong grounding shadow against breadboard
+    // 0. Dark Charcoal Plinth Skirt for clean separation against breadboard
     const plinth = new THREE.Mesh(
       new THREE.BoxGeometry(2.74, 0.22, 2.64),
-      new THREE.MeshStandardMaterial({ color: this.c(0x101522), roughness: 0.72 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x2d3442), roughness: 0.68 })
     );
     plinth.position.y = 0.11;
     plinth.castShadow = true;
-    this.addDarkEdges(plinth, 18, 0x04060a, 0.9);
+    this.addDarkEdges(plinth, 18, 0x161a24, 0.55);
     potGroup.add(plinth);
 
     // 1. Deep Saturated Technical Cobalt Blue Housing (#1D51A8)
@@ -1497,38 +1487,37 @@ buildBreadboard() {
     base.position.y = 0.92;
     base.castShadow = true;
     base.receiveShadow = true;
-    this.addDarkEdges(base, 18, 0x091326, 0.92);
+    this.addDarkEdges(base, 18, 0x0c1a36, 0.58);
     potGroup.add(base);
 
     // 2. Dark Gunmetal Hexagonal Mounting Nut & Brushed Threaded Collar
     const hexNut = new THREE.Mesh(
       new THREE.CylinderGeometry(1.24, 1.24, 0.16, 6),
-      new THREE.MeshStandardMaterial({ color: this.c(0x4b5362), metalness: 0.78, roughness: 0.28 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x525b6b), metalness: 0.78, roughness: 0.28 })
     );
     hexNut.position.y = 1.72;
     hexNut.castShadow = true;
-    this.addDarkEdges(hexNut, 18, 0x10141c, 0.85);
+    this.addDarkEdges(hexNut, 18, 0x1a1f2a, 0.52);
     potGroup.add(hexNut);
 
     const collarMat = new THREE.MeshStandardMaterial({
-      color: this.c(0x9ca3af),
+      color: this.c(0xa4abb6),
       roughness: 0.28,
       metalness: 0.72
     });
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.24, 32), collarMat);
     collar.position.y = 1.88;
     collar.castShadow = true;
-    this.addDarkSilhouette(collar, 0.02, 0x10131a, 0.65);
     potGroup.add(collar);
 
-    // 3. Deep Charcoal Fluted Dial Knob (#181C24) with crisp knurling & high-contrast white pointer
+    // 3. Sleek Charcoal Fluted Dial Knob (#333A48) with crisp knurling & high-contrast ivory pointer
     this.potKnobMesh = new THREE.Group();
     this.potKnobMesh.position.y = 2.02;
     this.potKnobMesh.name = "PotKnobMesh";
 
     const knobMat = new THREE.MeshStandardMaterial({
-      color: this.c(0x181c24),
-      roughness: 0.46,
+      color: this.c(0x333a48),
+      roughness: 0.45,
       metalness: 0.10,
       flatShading: true
     });
@@ -1537,21 +1526,20 @@ buildBreadboard() {
     knobCyl.castShadow = true;
     knobCyl.receiveShadow = true;
     // Crisp dark ridge edges along the 24 knurled flutes
-    this.addDarkEdges(knobCyl, 8, 0x06080c, 0.72);
-    this.addDarkSilhouette(knobCyl, 0.03, 0x06080c, 0.75);
+    this.addDarkEdges(knobCyl, 8, 0x181d26, 0.55);
     this.potKnobMesh.add(knobCyl);
 
     // Recessed Dark Collar Ring around Top Cap
     const topRim = new THREE.Mesh(
       new THREE.TorusGeometry(1.30, 0.06, 10, 32),
-      new THREE.MeshStandardMaterial({ color: this.c(0x0b0d12), roughness: 0.5 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x202530), roughness: 0.5 })
     );
     topRim.rotation.x = Math.PI / 2;
     topRim.position.y = 1.66;
     this.potKnobMesh.add(topRim);
 
-    // Knob Cap disc on top (#222733)
-    const capMat = new THREE.MeshStandardMaterial({ color: this.c(0x222733), roughness: 0.38 });
+    // Knob Cap disc on top (#3E4656)
+    const capMat = new THREE.MeshStandardMaterial({ color: this.c(0x3e4656), roughness: 0.38 });
     const knobCap = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.38, 0.22, 32), capMat);
     knobCap.position.y = 1.72;
     knobCap.castShadow = true;
@@ -1560,7 +1548,7 @@ buildBreadboard() {
     // Recessed dark slot framing the crisp Ivory Indicator Pointer (#F8FAFC)
     const slotMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.32, 0.06, 1.12),
-      new THREE.MeshStandardMaterial({ color: this.c(0x07090d), roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x161a24), roughness: 0.65 })
     );
     slotMesh.position.set(0, 1.82, 0.52);
     this.potKnobMesh.add(slotMesh);
@@ -1634,28 +1622,25 @@ buildBreadboard() {
     body.rotation.x = Math.PI / 2;
     body.castShadow = true;
     body.receiveShadow = true;
-    this.addDarkSilhouette(body, 0.025, rimHex, 0.72);
     resGroup.add(body);
 
     const endGeo = new THREE.SphereGeometry(0.62, 24, 18);
     const end1 = new THREE.Mesh(endGeo, bodyMat);
     end1.position.z = -1.05;
     end1.castShadow = true;
-    this.addDarkSilhouette(end1, 0.024, rimHex, 0.72);
     resGroup.add(end1);
 
     const end2 = new THREE.Mesh(endGeo, bodyMat);
     end2.position.z = 1.05;
     end2.castShadow = true;
-    this.addDarkSilhouette(end2, 0.024, rimHex, 0.72);
     resGroup.add(end2);
 
     // Authentic Color Bands with crisp high-saturation tones
     const bandPalette = is10k
-      ? [0x3d1c06, 0x111318, 0xd96b14, 0xd49d1c] // Brown-Black-Orange-Gold (10kΩ)
+      ? [0x4a2408, 0x242833, 0xd96b14, 0xd49d1c] // Brown-Black-Orange-Gold (10kΩ)
       : is1k
-        ? [0x3d1c06, 0x111318, 0xc81e1e, 0xd49d1c] // Brown-Black-Red-Gold (1kΩ)
-        : [0xc81e1e, 0xc81e1e, 0x3d1c06, 0xd49d1c]; // Red-Red-Brown-Gold (220Ω)
+        ? [0x4a2408, 0x242833, 0xc81e1e, 0xd49d1c] // Brown-Black-Red-Gold (1kΩ)
+        : [0xc81e1e, 0xc81e1e, 0x4a2408, 0xd49d1c]; // Red-Red-Brown-Gold (220Ω)
 
     const bandZ = [-0.65, -0.22, 0.20, 0.65];
     bandPalette.forEach((bHex, idx) => {
@@ -1737,7 +1722,7 @@ buildBreadboard() {
     this.ledMesh.castShadow = true;
     this.ledMesh.receiveShadow = true;
     // Crisp dark exterior CAD contour + base flange bevel ring (no vertical stripes)
-    this.addDarkSilhouette(this.ledMesh, 0.032, 0x220707, 0.72);
+    this.addDarkSilhouette(this.ledMesh, 0.024, 0x3a0a0a, 0.42);
     ledGroup.add(this.ledMesh);
 
     const flangeRing = new THREE.Mesh(
@@ -1804,44 +1789,44 @@ buildBreadboard() {
     const pos = (anchor && anchor.isVector3) ? anchor : (anchor && anchor.x !== undefined ? anchor : this.getBreadboardHole(9, 'c'));
     btnGroup.position.set(pos.x, pos.y, pos.z);
 
-    // Deep obsidian Omron tactile switch base with crisp edges
-    const baseMat = new THREE.MeshStandardMaterial({ color: this.c(0x111319), roughness: 0.6 });
+    // Dark charcoal Omron tactile switch base with crisp edges
+    const baseMat = new THREE.MeshStandardMaterial({ color: this.c(0x333946), roughness: 0.56 });
     const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 3.2), baseMat);
     base.position.y = 0.55;
     base.castShadow = true;
     base.receiveShadow = true;
-    this.addDarkEdges(base, 18, 0x040507, 0.9);
+    this.addDarkEdges(base, 18, 0x161a24, 0.55);
     btnGroup.add(base);
 
     // Brushed steel top retaining plate with dark outline and corner rivets
-    const plateMat = new THREE.MeshStandardMaterial({ color: this.c(0x9ca4b2), metalness: 0.82, roughness: 0.24 });
+    const plateMat = new THREE.MeshStandardMaterial({ color: this.c(0xa4acb8), metalness: 0.80, roughness: 0.25 });
     const plate = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.14, 3.1), plateMat);
     plate.position.y = 1.16;
-    this.addDarkEdges(plate, 18, 0x10141c, 0.85);
+    this.addDarkEdges(plate, 18, 0x1e2430, 0.55);
     btnGroup.add(plate);
 
     // Dark recessed bezel collar around plunger
     const bezel = new THREE.Mesh(
       new THREE.CylinderGeometry(1.12, 1.12, 0.14, 24),
-      new THREE.MeshStandardMaterial({ color: this.c(0x10131a), roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x282d38), roughness: 0.65 })
     );
     bezel.position.y = 1.24;
     btnGroup.add(bezel);
 
     // 4 dark corner mounting rivets
-    const rivetMat = new THREE.MeshStandardMaterial({ color: this.c(0x1e222d), roughness: 0.5, metalness: 0.4 });
+    const rivetMat = new THREE.MeshStandardMaterial({ color: this.c(0x2d3340), roughness: 0.5, metalness: 0.4 });
     [[-1.25, -1.25], [-1.25, 1.25], [1.25, -1.25], [1.25, 1.25]].forEach(([rx, rz]) => {
       const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 12), rivetMat);
       rivet.position.set(rx, 1.20, rz);
       btnGroup.add(rivet);
     });
 
-    // Vibrant crimson tactile button actuator with dark silhouette contour
+    // Vibrant crimson tactile button actuator
     const plungerMat = new THREE.MeshStandardMaterial({ color: this.c(0xc81e1e), roughness: 0.28 });
     this.buttonMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.85, 24), plungerMat);
     this.buttonMesh.position.y = 1.5;
     this.buttonMesh.castShadow = true;
-    this.addDarkSilhouette(this.buttonMesh, 0.025, 0x240707, 0.72);
+    this.addDarkSilhouette(this.buttonMesh, 0.020, 0x3b0c0c, 0.40);
     btnGroup.add(this.buttonMesh);
 
     // 4 tinned pins going into breadboard
@@ -1890,7 +1875,7 @@ buildBreadboard() {
     rgbDome.position.y = 1.38;
     rgbDome.castShadow = true;
     rgbDome.receiveShadow = true;
-    this.addDarkSilhouette(rgbDome, 0.03, 0x1d2230, 0.68);
+    this.addDarkSilhouette(rgbDome, 0.022, 0x282e3e, 0.38);
     rgbGroup.add(rgbDome);
 
     const flangeRing = new THREE.Mesh(
@@ -2021,13 +2006,13 @@ buildBreadboard() {
     pcb.position.y = 2.2;
     pcb.castShadow = true;
     pcb.receiveShadow = true;
-    this.addDarkEdges(pcb, 18, 0x041324, 0.9);
+    this.addDarkEdges(pcb, 18, 0x061b33, 0.55);
     sonarGroup.add(pcb);
 
     // Brushed aluminum transducer barrels with dark contour & recessed acoustic mesh
-    const cylMat = new THREE.MeshStandardMaterial({ color: this.c(0xb4bac4), metalness: 0.82, roughness: 0.22 });
-    const screenMat = new THREE.MeshStandardMaterial({ color: this.c(0x10131a), roughness: 0.85 });
-    const ringMat = new THREE.MeshStandardMaterial({ color: this.c(0x161922), roughness: 0.7 });
+    const cylMat = new THREE.MeshStandardMaterial({ color: this.c(0xc2c7d0), metalness: 0.80, roughness: 0.22 });
+    const screenMat = new THREE.MeshStandardMaterial({ color: this.c(0x232834), roughness: 0.85 });
+    const ringMat = new THREE.MeshStandardMaterial({ color: this.c(0x2d3340), roughness: 0.7 });
 
     [-2.0, 2.0].forEach(ox => {
       const t = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.8, 28), cylMat);
@@ -2035,7 +2020,6 @@ buildBreadboard() {
       t.position.set(ox, 2.2, 1.0);
       t.castShadow = true;
       t.receiveShadow = true;
-      this.addDarkSilhouette(t, 0.026, 0x10141c, 0.72);
       sonarGroup.add(t);
 
       const screen = new THREE.Mesh(new THREE.CylinderGeometry(0.90, 0.90, 0.08, 24), screenMat);
@@ -2045,7 +2029,7 @@ buildBreadboard() {
 
       const innerGrid = new THREE.Mesh(
         new THREE.TorusGeometry(0.48, 0.05, 8, 20),
-        new THREE.MeshStandardMaterial({ color: this.c(0x3a4252), roughness: 0.5 })
+        new THREE.MeshStandardMaterial({ color: this.c(0x4b5565), roughness: 0.5 })
       );
       innerGrid.position.set(ox, 2.2, 1.97);
       sonarGroup.add(innerGrid);
@@ -2056,19 +2040,18 @@ buildBreadboard() {
     });
 
     // 10MHz crystal oscillator can between barrels
-    const xtalMat = new THREE.MeshStandardMaterial({ color: this.c(0x9ca4b2), metalness: 0.85, roughness: 0.22 });
+    const xtalMat = new THREE.MeshStandardMaterial({ color: this.c(0xb4bcc8), metalness: 0.82, roughness: 0.22 });
     const xtal = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.0, 16), xtalMat);
     xtal.position.set(0, 2.6, 0.35);
-    this.addDarkSilhouette(xtal, 0.02, 0x141821, 0.65);
     sonarGroup.add(xtal);
 
-    // 4-pin black header shroud & metallic pins into breadboard
+    // 4-pin charcoal header shroud & metallic pins into breadboard
     const hdrBlock = new THREE.Mesh(
       new THREE.BoxGeometry(0.55, 0.32, 2.6),
-      new THREE.MeshStandardMaterial({ color: this.c(0x111319), roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x323845), roughness: 0.62 })
     );
     hdrBlock.position.set(0, 0.38, 0);
-    this.addDarkEdges(hdrBlock, 18, 0x040507, 0.9);
+    this.addDarkEdges(hdrBlock, 18, 0x161a24, 0.55);
     sonarGroup.add(hdrBlock);
 
     const pinMat = new THREE.MeshStandardMaterial({ color: this.c(0x8891a0), metalness: 0.85, roughness: 0.2 });
@@ -2087,19 +2070,18 @@ buildBreadboard() {
     const bGroup = new THREE.Group();
     bGroup.position.set(pos.x, pos.y, pos.z);
 
-    // Deep obsidian matte piezo cylinder with crisp dark contour
-    const cylMat = new THREE.MeshStandardMaterial({ color: this.c(0x111319), roughness: 0.58 });
+    // Sleek charcoal matte piezo cylinder
+    const cylMat = new THREE.MeshStandardMaterial({ color: this.c(0x323845), roughness: 0.54 });
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 1.6, 32), cylMat);
     cyl.position.y = 1.1;
     cyl.castShadow = true;
     cyl.receiveShadow = true;
-    this.addDarkSilhouette(cyl, 0.03, 0x030406, 0.85);
     bGroup.add(cyl);
 
     // Top beveled rim + metallic acoustic port ring
     const rimRing = new THREE.Mesh(
       new THREE.TorusGeometry(1.66, 0.05, 8, 32),
-      new THREE.MeshStandardMaterial({ color: this.c(0x282d38), roughness: 0.45 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x434b5c), roughness: 0.45 })
     );
     rimRing.rotation.x = Math.PI / 2;
     rimRing.position.y = 1.90;
@@ -2107,7 +2089,7 @@ buildBreadboard() {
 
     const hole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.42, 0.42, 0.1, 16),
-      new THREE.MeshBasicMaterial({ color: this.c(0x030406) })
+      new THREE.MeshBasicMaterial({ color: this.c(0x0b0e14) })
     );
     hole.position.y = 1.92;
     bGroup.add(hole);
@@ -2147,17 +2129,16 @@ buildBreadboard() {
 
     const body = new THREE.Mesh(
       new THREE.CylinderGeometry(1.3, 1.3, 3.2, 24),
-      new THREE.MeshStandardMaterial({ color: this.c(0x8a92a0), metalness: 0.72, roughness: 0.34 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x9ca4b2), metalness: 0.72, roughness: 0.32 })
     );
     body.position.y = 1.6;
     body.castShadow = true;
-    this.addDarkSilhouette(body, 0.03, 0x10141c, 0.75);
     mGroup.add(body);
 
-    // Dark rubber endcap base
+    // Dark charcoal endcap base
     const endcap = new THREE.Mesh(
       new THREE.CylinderGeometry(1.32, 1.32, 0.48, 24),
-      new THREE.MeshStandardMaterial({ color: this.c(0x11141c), roughness: 0.75 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x323845), roughness: 0.68 })
     );
     endcap.position.y = 0.24;
     mGroup.add(endcap);
@@ -2167,13 +2148,13 @@ buildBreadboard() {
 
     const shaft = new THREE.Mesh(
       new THREE.CylinderGeometry(0.16, 0.16, 0.8, 12),
-      new THREE.MeshStandardMaterial({ color: this.c(0x374151), metalness: 0.85 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x4b5565), metalness: 0.85 })
     );
     this.motorFanMesh.add(shaft);
 
     const hub = new THREE.Mesh(
       new THREE.CylinderGeometry(0.45, 0.45, 0.28, 16),
-      new THREE.MeshStandardMaterial({ color: this.c(0x161922), roughness: 0.5 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x2c3240), roughness: 0.5 })
     );
     hub.position.y = 0.4;
     this.motorFanMesh.add(hub);
@@ -2184,7 +2165,7 @@ buildBreadboard() {
       blade.rotation.y = (i * Math.PI * 2) / 3;
       blade.position.y = 0.4;
       blade.castShadow = true;
-      this.addDarkEdges(blade, 18, 0x240707, 0.75);
+      this.addDarkEdges(blade, 18, 0x3b0c0c, 0.52);
       this.motorFanMesh.add(blade);
     }
 
@@ -2197,20 +2178,19 @@ buildBreadboard() {
     const tGroup = new THREE.Group();
     tGroup.position.set(pos.x, pos.y, pos.z);
 
-    // Deep obsidian TO-92 flat-front / half-cylinder back package
-    const pkgMat = new THREE.MeshStandardMaterial({ color: this.c(0x12141a), roughness: 0.58 });
+    // Dark charcoal TO-92 flat-front / half-cylinder back package
+    const pkgMat = new THREE.MeshStandardMaterial({ color: this.c(0x333946), roughness: 0.55 });
     const halfCyl = new THREE.Mesh(
       new THREE.CylinderGeometry(0.75, 0.75, 1.6, 20, 1, false, 0, Math.PI),
       pkgMat
     );
     halfCyl.position.y = 1.6;
     halfCyl.castShadow = true;
-    this.addDarkSilhouette(halfCyl, 0.025, 0x030406, 0.8);
     tGroup.add(halfCyl);
 
     const flatFace = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6, 0.08), pkgMat);
     flatFace.position.set(0, 1.6, 0);
-    this.addDarkEdges(flatFace, 18, 0x030406, 0.85);
+    this.addDarkEdges(flatFace, 18, 0x161a24, 0.55);
     tGroup.add(flatFace);
 
     // 3 silver leads
@@ -2240,23 +2220,23 @@ buildBreadboard() {
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.2, 1.6), caseMat);
     body.position.y = 1.8;
     body.castShadow = true;
-    this.addDarkEdges(body, 18, 0x061d30, 0.9);
+    this.addDarkEdges(body, 18, 0x061d30, 0.58);
     sGroup.add(body);
 
-    // Internal dark DC motor & gear silhouette visible inside translucent casing
+    // Internal dark DC motor silhouette visible inside translucent casing
     const innerMotor = new THREE.Mesh(
       new THREE.CylinderGeometry(0.55, 0.55, 2.0, 16),
-      new THREE.MeshStandardMaterial({ color: this.c(0x11141c), roughness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x282d38), roughness: 0.6 })
     );
     innerMotor.position.set(-0.4, 1.5, 0);
     sGroup.add(innerMotor);
 
-    // Mounting tabs with dark eyelets
+    // Mounting tabs with brass eyelets
     const tabGeo = new THREE.BoxGeometry(0.6, 0.2, 1.6);
     [-1.7, 1.7].forEach(tx => {
       const tab = new THREE.Mesh(tabGeo, caseMat);
       tab.position.set(tx, 2.4, 0);
-      this.addDarkEdges(tab, 18, 0x061d30, 0.85);
+      this.addDarkEdges(tab, 18, 0x061d30, 0.55);
       sGroup.add(tab);
       const eyelet = new THREE.Mesh(
         new THREE.CylinderGeometry(0.14, 0.14, 0.25, 12),
@@ -2272,17 +2252,16 @@ buildBreadboard() {
 
     const hornMat = new THREE.MeshStandardMaterial({ color: this.c(0xf1efe8), roughness: 0.32 });
     const hornCenter = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.35, 16), hornMat);
-    this.addDarkSilhouette(hornCenter, 0.02, 0x161a24, 0.65);
     this.servoArmMesh.add(hornCenter);
 
     const horn = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.24, 3.2), hornMat);
     horn.position.y = 0.1;
-    this.addDarkEdges(horn, 18, 0x1e222d, 0.8);
+    this.addDarkEdges(horn, 18, 0x2a313e, 0.52);
     this.servoArmMesh.add(horn);
 
     const screw = new THREE.Mesh(
       new THREE.CylinderGeometry(0.16, 0.16, 0.38, 12),
-      new THREE.MeshStandardMaterial({ color: this.c(0x1f2430), metalness: 0.8, roughness: 0.3 })
+      new THREE.MeshStandardMaterial({ color: this.c(0x2c3240), metalness: 0.8, roughness: 0.3 })
     );
     this.servoArmMesh.add(screw);
 
@@ -2295,15 +2274,15 @@ buildBreadboard() {
     const tlGroup = new THREE.Group();
     tlGroup.position.set(pos.x, pos.y, pos.z);
 
-    const poleMat = new THREE.MeshStandardMaterial({ color: this.c(0x111319), roughness: 0.65 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: this.c(0x323845), roughness: 0.58 });
     const pole = new THREE.Mesh(new THREE.BoxGeometry(1.8, 5.8, 1.4), poleMat);
     pole.position.y = 2.9;
     pole.castShadow = true;
-    this.addDarkEdges(pole, 18, 0x030406, 0.9);
+    this.addDarkEdges(pole, 18, 0x161a24, 0.55);
     tlGroup.add(pole);
 
     // Visor hoods over each light
-    const hoodMat = new THREE.MeshStandardMaterial({ color: this.c(0x090b0f), roughness: 0.7 });
+    const hoodMat = new THREE.MeshStandardMaterial({ color: this.c(0x252a35), roughness: 0.65 });
     [4.5, 2.9, 1.3].forEach(hy => {
       const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.4, 16, 1, true, 0, Math.PI), hoodMat);
       hood.rotation.z = Math.PI / 2;
@@ -2340,14 +2319,14 @@ buildBreadboard() {
     if (!netlist || !Array.isArray(netlist)) return;
     this.wireCurves = [];
 
-    // Deep Saturated Wire Colors (converted to Linear via this.c() for bold contrast against cream grid)
+    // Deep Saturated Wire Colors (converted to Linear via this.c() without pure-black crush)
     const wireColorMap = {
       yellow: 0xe39b18,
       amber: 0xe08914,
       green: 0x208f4c,
       red: 0xc82e26,
-      black: 0x161a24,
-      navy: 0x1a202e,
+      black: 0x2e3546,
+      navy: 0x2e3546,
       blue: 0x2255b5,
       white: 0xe2e8f0,
       orange: 0xd97316,
@@ -2370,16 +2349,16 @@ buildBreadboard() {
           if (conn.from.includes('D9') || conn.to.includes('D9')) colHex = 0xd9563b;
           else if (conn.from.includes('D10') || conn.to.includes('D10')) colHex = 0x208f4c;
           else if (conn.from.includes('D11') || conn.to.includes('D11')) colHex = 0x2255b5;
-          else if (conn.from.includes('GND') || conn.to.includes('GND')) colHex = 0x161a24;
+          else if (conn.from.includes('GND') || conn.to.includes('GND')) colHex = 0x2e3546;
         } else if (this.activeLesson && (this.activeLesson.id === 4 || this.activeLesson.slug === 'turn-a-knob' || (this.activeLesson.hash && this.activeLesson.hash.includes('knob')))) {
           if (conn.from.includes('D9') || conn.to.includes('D9')) colHex = 0xe39b18;
           if (conn.to.includes('A0') || conn.from.includes('A0')) colHex = 0x208f4c;
           if (conn.from.includes('5V') || conn.to.includes('5V')) colHex = 0xc82e26;
-          if (conn.from.includes('GND') || conn.to.includes('GND')) colHex = 0x161a24;
-          if (conn.isBridge || conn.from.includes('Bridge') || conn.to.includes('Bridge')) colHex = 0x161a24;
+          if (conn.from.includes('GND') || conn.to.includes('GND')) colHex = 0x2e3546;
+          if (conn.isBridge || conn.from.includes('Bridge') || conn.to.includes('Bridge')) colHex = 0x2e3546;
         } else if (this.activeLesson && (this.activeLesson.id === 2 || this.activeLesson.slug === 'blink-an-led' || (this.activeLesson.hash && this.activeLesson.hash.includes('blink')))) {
           if (conn.from.includes('D13') || conn.to.includes('D13')) colHex = 0xe08914;
-          if (conn.from.includes('GND') || conn.to.includes('GND')) colHex = 0x161a24;
+          if (conn.from.includes('GND') || conn.to.includes('GND')) colHex = 0x2e3546;
         }
         this.createCurved3DWire(pFrom, pTo, colHex, index, conn);
       }
@@ -2516,7 +2495,7 @@ buildBreadboard() {
       const wireMesh = new THREE.Mesh(tubeGeo, tubeMat);
       wireMesh.castShadow = true;
       wireMesh.receiveShadow = true;
-      this.addDarkSilhouette(wireMesh, 0.024, 0x090c12, 0.65);
+      this.addDarkSilhouette(wireMesh, 0.018, 0x181d28, 0.36);
       wireMesh.userData = { wireIndex, conn, curve };
       this.wiresGroup.add(wireMesh);
 
@@ -2525,12 +2504,12 @@ buildBreadboard() {
       return;
     }
 
-    // 1. Authentic DuPont Connector Housing (Deep Jet-Black molded body with crisp edges & colored collar)
+    // 1. Authentic DuPont Connector Housing (Charcoal molded body with crisp edges & colored collar)
     const bootGeo = new THREE.BoxGeometry(0.40, 0.86, 0.40);
-    const bootMat = new THREE.MeshStandardMaterial({ color: this.c(0x101319), roughness: 0.52 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: this.c(0x323846), roughness: 0.50 });
     const collarMat = new THREE.MeshStandardMaterial({ color: this.c(colorHex), roughness: 0.38 });
     const collarGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.28, 16);
-    const metalMat = new THREE.MeshStandardMaterial({ color: this.c(0x646e7d), metalness: 0.85, roughness: 0.22 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: this.c(0x7c8594), metalness: 0.85, roughness: 0.22 });
 
     // Boot at Endpoint 1
     const b1Group = new THREE.Group();
@@ -2540,7 +2519,7 @@ buildBreadboard() {
     const b1Mesh = new THREE.Mesh(bootGeo, bootMat);
     b1Mesh.castShadow = true;
     b1Mesh.receiveShadow = true;
-    this.addDarkEdges(b1Mesh, 18, 0x030406, 0.9);
+    this.addDarkEdges(b1Mesh, 18, 0x161a24, 0.55);
     b1Group.add(b1Mesh);
 
     const latch1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 0.06), metalMat);
@@ -2550,7 +2529,6 @@ buildBreadboard() {
     const collar1 = new THREE.Mesh(collarGeo, collarMat);
     collar1.position.set(0, 0.46, 0);
     collar1.castShadow = true;
-    this.addDarkSilhouette(collar1, 0.02, 0x090c12, 0.65);
     b1Group.add(collar1);
 
     this.wiresGroup.add(b1Group);
@@ -2563,7 +2541,7 @@ buildBreadboard() {
     const b2Mesh = new THREE.Mesh(bootGeo, bootMat);
     b2Mesh.castShadow = true;
     b2Mesh.receiveShadow = true;
-    this.addDarkEdges(b2Mesh, 18, 0x030406, 0.9);
+    this.addDarkEdges(b2Mesh, 18, 0x161a24, 0.55);
     b2Group.add(b2Mesh);
 
     const latch2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 0.06), metalMat);
@@ -2573,7 +2551,6 @@ buildBreadboard() {
     const collar2 = new THREE.Mesh(collarGeo, collarMat);
     collar2.position.set(0, 0.46, 0);
     collar2.castShadow = true;
-    this.addDarkSilhouette(collar2, 0.02, 0x090c12, 0.65);
     b2Group.add(collar2);
 
     this.wiresGroup.add(b2Group);
@@ -2664,7 +2641,7 @@ buildBreadboard() {
     const wireMesh = new THREE.Mesh(tubeGeo, tubeMat);
     wireMesh.castShadow = true;
     wireMesh.receiveShadow = true;
-    this.addDarkSilhouette(wireMesh, 0.026, 0x0b0e14, 0.62);
+    this.addDarkSilhouette(wireMesh, 0.018, 0x181d28, 0.36);
     wireMesh.userData = { wireIndex, conn, curve };
     this.wiresGroup.add(wireMesh);
 
