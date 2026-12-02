@@ -948,13 +948,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardW = 212;
     const cardH = 60;
     const slotCoords = {
-      tl: { x: 14, y: 12 },
-      tc: { x: Math.max(242, Math.round(w * 0.34)), y: 12 },
-      ml: { x: 14, y: Math.max(84, Math.round(h * 0.42) - 30) },
-      bl: { x: 14, y: Math.max(150, h - cardH - 68) },
-      tr: { x: Math.max(16, w - cardW - 14), y: 12 },
-      mr: { x: Math.max(16, w - cardW - 14), y: Math.max(84, Math.round(h * 0.42) - 30) },
-      br: { x: Math.max(16, w - cardW - 14), y: Math.max(150, h - cardH - 68) }
+      tl: { x: 18, y: 18 },
+      tc: { x: Math.max(248, Math.round(w * 0.34)), y: 18 },
+      ml: { x: 18, y: Math.max(92, Math.round(h * 0.42) - 30) },
+      bl: { x: 18, y: Math.max(156, h - cardH - 72) },
+      tr: { x: Math.max(18, w - cardW - 18), y: 18 },
+      mr: { x: Math.max(18, w - cardW - 18), y: Math.max(92, Math.round(h * 0.42) - 30) },
+      br: { x: Math.max(18, w - cardW - 18), y: Math.max(156, h - cardH - 72) }
     };
 
     for (let c of calloutDefs) {
@@ -962,8 +962,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!pos || !pos.visible) continue;
 
       const s = slotCoords[c.slot] || { x: pos.x + (c.offsetX || 60), y: pos.y + (c.offsetY || -50) };
-      let cardX = Math.max(12, Math.min(w - cardW - 12, s.x));
-      let cardY = Math.max(12, Math.min(h - cardH - 66, s.y));
+      let cardX = Math.max(16, Math.min(w - cardW - 16, s.x));
+      let cardY = Math.max(18, Math.min(h - cardH - 70, s.y));
 
       // Collision avoidance between adjacent cards
       for (const placed of placedCards) {
@@ -973,8 +973,8 @@ document.addEventListener('DOMContentLoaded', () => {
           cardY = (placed.y < h * 0.5) ? placed.y + cardH + 10 : placed.y - cardH - 10;
         }
       }
-      cardX = Math.max(12, Math.min(w - cardW - 12, cardX));
-      cardY = Math.max(12, Math.min(h - cardH - 66, cardY));
+      cardX = Math.max(16, Math.min(w - cardW - 16, cardX));
+      cardY = Math.max(18, Math.min(h - cardH - 70, cardY));
       placedCards.push({ id: c.id, x: cardX, y: cardY });
 
       cardsHtml += `
@@ -987,25 +987,33 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
 
-      // Connect anchor neatly to nearest card edge
-      let anchorX, anchorY;
+      // Architectural PCB elbow leader from nearest card edge to target pin dot
+      let anchorX, anchorY, elbowX, elbowY;
       if (pos.x > cardX + cardW) {
         anchorX = cardX + cardW;
         anchorY = cardY + cardH / 2;
+        elbowX = anchorX + Math.min(22, Math.abs(pos.x - anchorX) * 0.3);
+        elbowY = anchorY;
       } else if (pos.x < cardX) {
         anchorX = cardX;
         anchorY = cardY + cardH / 2;
+        elbowX = anchorX - Math.min(22, Math.abs(pos.x - anchorX) * 0.3);
+        elbowY = anchorY;
       } else if (pos.y < cardY) {
         anchorX = cardX + cardW / 2;
         anchorY = cardY;
+        elbowX = anchorX;
+        elbowY = anchorY - Math.min(18, Math.abs(pos.y - anchorY) * 0.3);
       } else {
         anchorX = cardX + cardW / 2;
         anchorY = cardY + cardH;
+        elbowX = anchorX;
+        elbowY = anchorY + Math.min(18, Math.abs(pos.y - anchorY) * 0.3);
       }
 
       linesHtml += `
-        <line x1="${anchorX}" y1="${anchorY}" x2="${pos.x}" y2="${pos.y}" />
-        <circle cx="${pos.x}" cy="${pos.y}" r="4" class="dot" />
+        <path d="M ${anchorX.toFixed(1)} ${anchorY.toFixed(1)} L ${elbowX.toFixed(1)} ${elbowY.toFixed(1)} L ${pos.x.toFixed(1)} ${pos.y.toFixed(1)}" />
+        <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="4" class="dot" />
       `;
     }
 
