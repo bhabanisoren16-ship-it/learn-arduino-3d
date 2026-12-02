@@ -52,10 +52,10 @@ class Arduino3DWorkbench {
     this.scene = new THREE.Scene();
     this.scene.background = null;
 
-    // 2. Camera setup - Isometric CAD Perspective (Low FOV 32 deg matching reference)
+    // 2. Camera setup - Framed cleanly so Arduino Uno & Breadboard have perimeter clearance for callouts
     this.camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 1000);
-    this.camera.position.set(-2.0, 27.0, 29.0);
-    this.camera.lookAt(0.5, 1.0, 0);
+    this.camera.position.set(-1.5, 31.5, 34.5);
+    this.camera.lookAt(0.0, 0.8, 0.3);
 
     // 3. WebGL Renderer with High-Precision Soft Shadows & Filmic Tone Mapping
     try {
@@ -82,8 +82,8 @@ class Arduino3DWorkbench {
       this.controls.zoomSpeed = 0.4; // Gentle, slower, fine-grained zooming
       this.controls.maxPolarAngle = Math.PI / 2 - 0.06;
       this.controls.minDistance = 14;
-      this.controls.maxDistance = 55;
-      this.controls.target.set(0, 1.0, 0);
+      this.controls.maxDistance = 65;
+      this.controls.target.set(0.0, 0.8, 0.3);
     }
 
     // 5. Studio Three-Point Lighting with Diffuse Penumbra Shadows
@@ -950,12 +950,12 @@ class Arduino3DWorkbench {
     ictx.save();
     ictx.translate(128, 512);
     ictx.rotate(-Math.PI / 2);
-    ictx.fillStyle = '#CBD5E1';
-    ictx.font = 'bold 64px monospace';
+    ictx.fillStyle = '#F1F5F9';
+    ictx.font = 'bold 68px monospace';
     ictx.textAlign = 'center';
     ictx.fillText('ATMEGA328P-PU', 0, 4);
-    ictx.font = 'bold 38px monospace';
-    ictx.fillStyle = '#94A3B8';
+    ictx.font = 'bold 40px monospace';
+    ictx.fillStyle = '#CBD5E1';
     ictx.fillText('ATMEL  2248', 0, 52);
     ictx.restore();
 
@@ -974,22 +974,22 @@ class Arduino3DWorkbench {
     icLabelMesh.position.set(0, 1.035, 0);
     icGroup.add(icLabelMesh);
 
-    // Tinned dark-silver dual-wipe pins
-    const pinMat = new THREE.MeshStandardMaterial({ color: this.c(0x8891a0), metalness: 0.78, roughness: 0.25 });
+    // Tinned silver dual-wipe pins (extended slightly outward for clear leg visibility)
+    const pinMat = new THREE.MeshStandardMaterial({ color: this.c(0xaeb7c4), metalness: 0.82, roughness: 0.22 });
     for (let i = -4.0; i <= 4.0; i += 0.62) {
-      const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.6, 0.22), pinMat);
-      leg1.position.set(-1.05, 0.35, i);
-      this.addDarkEdges(leg1, 20, 0x161a24, 0.55);
+      const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.6, 0.24), pinMat);
+      leg1.position.set(-1.14, 0.35, i);
+      this.addDarkEdges(leg1, 20, 0x1c212c, 0.48);
       icGroup.add(leg1);
 
-      const leg2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.6, 0.22), pinMat);
-      leg2.position.set(1.05, 0.35, i);
-      this.addDarkEdges(leg2, 20, 0x161a24, 0.55);
+      const leg2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.6, 0.24), pinMat);
+      leg2.position.set(1.14, 0.35, i);
+      this.addDarkEdges(leg2, 20, 0x1c212c, 0.48);
       icGroup.add(leg2);
     }
     this.boardGroup.add(icGroup);
 
-    // 6. 16 MHz Silver Metal Canister Crystal (HC-49/S) - Clean Brushed Nickel Can
+    // 6. 16 MHz Silver Metal Canister Crystal (HC-49/S) - Brushed Nickel Can with Top Frequency Etch
     const oscGroup = new THREE.Group();
     oscGroup.position.set(-1.8, 0.95, -4.5);
 
@@ -1013,6 +1013,29 @@ class Arduino3DWorkbench {
     const oscEnd2 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.7, 16), oscMat);
     oscEnd2.position.z = 1.0;
     oscGroup.add(oscEnd2);
+
+    // Crystal laser etch ("16.000") on top surface for clear identification
+    const xtalCanvas = document.createElement('canvas');
+    xtalCanvas.width = 128;
+    xtalCanvas.height = 256;
+    const xctx = xtalCanvas.getContext('2d');
+    xctx.clearRect(0, 0, 128, 256);
+    xctx.save();
+    xctx.translate(64, 128);
+    xctx.rotate(-Math.PI / 2);
+    xctx.fillStyle = '#334155';
+    xctx.font = 'bold 44px monospace';
+    xctx.textAlign = 'center';
+    xctx.textBaseline = 'middle';
+    xctx.fillText('16.000', 0, 0);
+    xctx.restore();
+    const xtalLabel = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.75, 1.9),
+      new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(xtalCanvas), transparent: true, depthWrite: false })
+    );
+    xtalLabel.rotation.x = -Math.PI / 2;
+    xtalLabel.position.set(0, 0.36, 0);
+    oscGroup.add(xtalLabel);
 
     this.boardGroup.add(oscGroup);
 
@@ -1051,7 +1074,7 @@ class Arduino3DWorkbench {
     this.boardGroup.add(buildCapacitor(2.0, -4.8));
     this.boardGroup.add(buildCapacitor(2.0, -2.5));
 
-    // 8. 5V Voltage Regulator (DPAK)
+    // 8. 5V Voltage Regulator (DPAK) with visible metal leads
     const vreg = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 1.6), new THREE.MeshStandardMaterial({ color: this.c(0x2f3542), roughness: 0.58 }));
     vreg.position.set(4.5, 0.88, -4.5);
     this.addDarkEdges(vreg, 18, 0x161a24, 0.52);
@@ -1061,6 +1084,13 @@ class Arduino3DWorkbench {
     vregTab.position.set(4.5, 0.98, -5.4);
     this.addDarkEdges(vregTab, 18, 0x222733, 0.48);
     this.boardGroup.add(vregTab);
+
+    const vregLeadMat = new THREE.MeshStandardMaterial({ color: this.c(0xb6becb), metalness: 0.85, roughness: 0.2 });
+    [-0.48, 0, 0.48].forEach(ox => {
+      const lead = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.20, 0.55), vregLeadMat);
+      lead.position.set(4.5 + ox, 0.72, -3.55);
+      this.boardGroup.add(lead);
+    });
 
     // 9. Reset Tactile Pushbutton - Brushed Metal Housing & Deep Crimson Red Actuator
     const btnBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.4), new THREE.MeshStandardMaterial({ color: this.c(0x9ea5b2), metalness: 0.65, roughness: 0.35 }));
@@ -1269,32 +1299,32 @@ buildBreadboard() {
     // Crisp dark perimeter outline framing the top plate
     const plateOutline = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(14.6, 0.02, 21.6)),
-      new THREE.LineBasicMaterial({ color: this.c(0x1f2532), transparent: true, opacity: 0.88 })
+      new THREE.LineBasicMaterial({ color: this.c(0x363d4b), transparent: true, opacity: 0.58 })
     );
     plateOutline.position.y = 0.815;
     this.breadboardGroup.add(plateOutline);
 
     // 4. Interlocking Dovetail Side Tabs with Dark Outlines
-    const tabMat = new THREE.MeshStandardMaterial({ color: this.c(0x9e9582), roughness: 0.48 });
+    const tabMat = new THREE.MeshStandardMaterial({ color: this.c(0xa89f8d), roughness: 0.48 });
     [-6, 0, 6].forEach(tz => {
       const tab = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 1.6), tabMat);
       tab.position.set(7.9, 0.35, tz);
       tab.castShadow = true;
-      this.addDarkEdges(tab, 18, 0x202531, 0.85);
+      this.addDarkEdges(tab, 18, 0x363d4b, 0.55);
       this.breadboardGroup.add(tab);
     });
 
     // Register Breadboard Terminal Anchor Coordinates with exact physical socket holes
-    // Lesson 4: Potentiometer + 220Ω Resistor + Red LED + Bridge
+    // Lesson 4: Potentiometer + 220Ω Resistor + Red LED + Bridge (spaced for 100% visibility)
     this.pinPositions["Breadboard.Pot_Leg1"] = this.getBreadboardHole(9, 'a');
     this.pinPositions["Breadboard.Pot_Leg2"] = this.getBreadboardHole(10, 'a');
     this.pinPositions["Breadboard.Pot_Leg3"] = this.getBreadboardHole(11, 'a');
     this.pinPositions["Breadboard.Resistor1"] = this.getBreadboardHole(15, 'a');
     this.pinPositions["Breadboard.Resistor2"] = this.getBreadboardHole(19, 'b');
-    this.pinPositions["Breadboard.LED_Anode"] = this.getBreadboardHole(19, 'c');
-    this.pinPositions["Breadboard.LED_Cathode"] = this.getBreadboardHole(20, 'c');
+    this.pinPositions["Breadboard.LED_Anode"] = this.getBreadboardHole(19, 'd');
+    this.pinPositions["Breadboard.LED_Cathode"] = this.getBreadboardHole(21, 'd');
     this.pinPositions["Breadboard.Bridge_GND"] = this.getBreadboardHole(11, 'b');
-    this.pinPositions["Breadboard.Bridge_Cathode"] = this.getBreadboardHole(20, 'e');
+    this.pinPositions["Breadboard.Bridge_Cathode"] = this.getBreadboardHole(21, 'e');
 
     // Lesson 2 & 3: Discrete LED & Button
     this.pinPositions["Breadboard.Btn_Leg1"] = this.getBreadboardHole(8, 'a');
@@ -1382,35 +1412,41 @@ buildBreadboard() {
     const lessonId = parseInt(lesson.id, 10);
     const isKnob = (lessonId === 4 || lesson.hash === '#knob' || lesson.slug === 'turn-a-knob' || (lesson.title && lesson.title.toLowerCase().includes('knob')));
 
-    if (isKnob) {
-      // Spotlight #knob: Knurled Potentiometer + 220Ω Dumbbell Resistor + 5mm Optical Red LED
+    if (lessonId === 1) {
+      // Lesson 1 (Meet the Board): Showcase Arduino Uno R3 clearly without stray disconnected parts
+      this.calloutTargets["MCU"] = new THREE.Vector3(-9.0, 1.5, 3.0);
+      this.calloutTargets["USB"] = new THREE.Vector3(-14.0, 2.8, -8.6);
+      this.calloutTargets["L_LED"] = new THREE.Vector3(-12.3, 1.1, -1.2);
+    } else if (isKnob) {
+      // Spotlight #knob: Knurled Potentiometer + 220Ω Dumbbell Resistor + 5mm Optical Red LED (wide lateral separation)
       this.build3DPotentiometer(this.getBreadboardHole(10, 'e'));
       this.build3DResistor(this.getBreadboardHole(15, 'b'), this.getBreadboardHole(19, 'b'), "220");
-      this.build3DLED(this.getBreadboardHole(19, 'c'), this.getBreadboardHole(20, 'c'), 0xe8392e);
+      this.build3DLED(this.getBreadboardHole(19, 'd'), this.getBreadboardHole(21, 'd'), 0xd6201f);
 
       const potHole = this.getBreadboardHole(10, 'e');
       this.calloutTargets["POT"] = new THREE.Vector3(9.0, potHole.y + 3.2, potHole.z);
-      const ledHole = this.getBreadboardHole(19.5, 'c');
+      const ledHole = this.getBreadboardHole(20, 'd');
       this.calloutTargets["LED"] = new THREE.Vector3(ledHole.x, ledHole.y + 3.2, ledHole.z);
     } else if (lessonId === 2) {
-      // Lesson 2: 220Ω Dumbbell Resistor (rows 10-14, col b) + 5mm Optical Red LED (rows 14-15, col c)
+      // Lesson 2: 220Ω Dumbbell Resistor (rows 10-14, col b) + 5mm Optical Red LED (rows 14-16, col d)
       this.build3DResistor(this.getBreadboardHole(10, 'b'), this.getBreadboardHole(14, 'b'), "220");
-      this.build3DLED(this.getBreadboardHole(14, 'c'), this.getBreadboardHole(15, 'c'), 0xe8392e);
+      this.build3DLED(this.getBreadboardHole(14, 'd'), this.getBreadboardHole(16, 'd'), 0xd6201f);
       const resHole = this.getBreadboardHole(12, 'b');
       this.calloutTargets["RES"] = new THREE.Vector3(resHole.x, resHole.y + 1.8, resHole.z);
-      const ledHole = this.getBreadboardHole(14.5, 'c');
+      const ledHole = this.getBreadboardHole(15, 'd');
       this.calloutTargets["LED"] = new THREE.Vector3(ledHole.x, ledHole.y + 3.2, ledHole.z);
     } else if (lessonId === 3) {
-      // Lesson 3: Tactile Button + Discrete Green LED
+      // Lesson 3: Tactile Button + 220Ω Resistor + Discrete Green LED (staggered cols for full visibility)
       const btnHole = this.getBreadboardHole(9, 'c');
       this.build3DPushButton(btnHole);
-      this.calloutTargets["BTN"] = new THREE.Vector3(btnHole.x, btnHole.y + 1.5, btnHole.z);
+      this.calloutTargets["BTN"] = new THREE.Vector3(btnHole.x, btnHole.y + 1.6, btnHole.z);
+      this.build3DResistor(this.getBreadboardHole(14, 'b'), this.getBreadboardHole(18, 'b'), "220");
       this.build3DLED(this.getBreadboardHole(18, 'd'), this.getBreadboardHole(20, 'd'), 0x15803d);
       const btnLedHole = this.getBreadboardHole(19, 'd');
       this.calloutTargets["LED"] = new THREE.Vector3(btnLedHole.x, btnLedHole.y + 3.0, btnLedHole.z);
     } else if (lessonId === 5) {
-      // Lesson 5: 5mm Milky RGB LED + 3x 220Ω Dumbbell Resistors
-      const rgbCenter = this.getBreadboardHole(16.5, 'd');
+      // Lesson 5: 5mm Milky RGB LED (col e) + 3x 220Ω Dumbbell Resistors (cols b/c)
+      const rgbCenter = this.getBreadboardHole(16.5, 'e');
       this.build3DRGBLED(rgbCenter);
       this.build3DResistor(this.getBreadboardHole(11, 'b'), this.getBreadboardHole(15, 'b'), "220");
       this.build3DResistor(this.getBreadboardHole(17, 'b'), this.getBreadboardHole(21, 'b'), "220");
@@ -1420,13 +1456,13 @@ buildBreadboard() {
       const resGreen = this.getBreadboardHole(19, 'b');
       this.calloutTargets["RGB_RESISTORS"] = new THREE.Vector3(resGreen.x, resGreen.y + 1.8, resGreen.z);
     } else if (lessonId === 6) {
-      // Lesson 6: LDR Light Sensor + 10kΩ Resistor + Night Light LED + 220Ω Resistor
-      this.build3DLDR(this.getBreadboardHole(12, 'c'));
-      this.build3DResistor(this.getBreadboardHole(12, 'b'), this.getBreadboardHole(16, 'b'), "10k");
-      this.build3DLED(this.getBreadboardHole(18, 'c'), this.getBreadboardHole(19, 'c'), 0xf59e0b);
-      this.build3DResistor(this.getBreadboardHole(15, 'b'), this.getBreadboardHole(18, 'b'), "220");
-      this.calloutTargets["LDR"] = new THREE.Vector3(this.getBreadboardHole(12, 'c').x, this.getBreadboardHole(12, 'c').y + 2.5, this.getBreadboardHole(12, 'c').z);
-      this.calloutTargets["LED"] = new THREE.Vector3(this.getBreadboardHole(18.5, 'c').x, this.getBreadboardHole(18.5, 'c').y + 2.8, this.getBreadboardHole(18.5, 'c').z);
+      // Lesson 6: LDR Light Sensor + 10kΩ Resistor + Night Light LED + 220Ω Resistor (widely separated)
+      this.build3DLDR(this.getBreadboardHole(10, 'd'));
+      this.build3DResistor(this.getBreadboardHole(11, 'b'), this.getBreadboardHole(15, 'b'), "10k");
+      this.build3DResistor(this.getBreadboardHole(16, 'b'), this.getBreadboardHole(20, 'b'), "220");
+      this.build3DLED(this.getBreadboardHole(20, 'd'), this.getBreadboardHole(22, 'd'), 0xf59e0b);
+      this.calloutTargets["LDR"] = new THREE.Vector3(this.getBreadboardHole(10, 'd').x, this.getBreadboardHole(10, 'd').y + 2.5, this.getBreadboardHole(10, 'd').z);
+      this.calloutTargets["LED"] = new THREE.Vector3(this.getBreadboardHole(21, 'd').x, this.getBreadboardHole(21, 'd').y + 2.8, this.getBreadboardHole(21, 'd').z);
     } else if (lessonId === 7 || lessonId === 16) {
       this.build3DUltrasonic(this.getBreadboardHole(11, 'c'));
       const sonarHole = this.getBreadboardHole(11, 'c');
@@ -2396,8 +2432,8 @@ buildBreadboard() {
     if (this.activeLesson && (this.activeLesson.id === 2 || this.activeLesson.slug === 'blink-an-led' || (this.activeLesson.hash && this.activeLesson.hash.includes('blink')))) {
       if (clean.includes('Resistor1') || clean.includes('Res_In')) return this.getBreadboardHole(10, 'a');
       if (clean.includes('Resistor2') || clean.includes('Res_Out')) return this.getBreadboardHole(14, 'b');
-      if (clean.includes('LED_Anode')) return this.getBreadboardHole(14, 'c');
-      if (clean.includes('LED_Cathode')) return this.getBreadboardHole(15, 'a');
+      if (clean.includes('LED_Anode')) return this.getBreadboardHole(14, 'd');
+      if (clean.includes('LED_Cathode')) return this.getBreadboardHole(16, 'a');
     }
 
     if (this.pinPositions[clean]) {
@@ -2970,8 +3006,8 @@ buildBreadboard() {
   resetCamera() {
     if (this.controls) {
       this.controls.reset();
-      this.camera.position.set(-2.0, 27.0, 29.0);
-      this.controls.target.set(0.5, 1.0, 0);
+      this.camera.position.set(-1.5, 31.5, 34.5);
+      this.controls.target.set(0.0, 0.8, 0.3);
       this.controls.update();
     }
   }

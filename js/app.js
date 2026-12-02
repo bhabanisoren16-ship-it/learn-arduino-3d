@@ -648,8 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'POTENTIOMETER',
           body: 'Drag around the knob to turn it.',
           target: workbench.calloutTargets["POT"] || workbench.pinPositions["Breadboard.Pot_Leg2"],
-          offsetX: 75,
-          offsetY: -75
+          slot: 'tr'
         },
         {
           id: 'led',
@@ -657,8 +656,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'LED',
           body: 'Brightness follows the knob.',
           target: workbench.calloutTargets["LED"] || workbench.pinPositions["Breadboard.LED_Anode"],
-          offsetX: 85,
-          offsetY: -15
+          slot: 'br'
         },
         {
           id: 'a0',
@@ -666,8 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN A0',
           body: 'Reads the knob as a number, 0–1023.',
           target: workbench.pinPositions["Uno.A0"],
-          offsetX: -190,
-          offsetY: 35
+          slot: 'bl'
         },
         {
           id: 'd9',
@@ -675,38 +672,34 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN ~9 (PWM)',
           body: 'Controls the LED with fast pulses.',
           target: workbench.pinPositions["Uno.D9"],
-          offsetX: -195,
-          offsetY: -45
+          slot: 'tl'
         }
       ];
     } else if (currentLesson.id === 1) {
       calloutDefs = [
         {
+          id: 'usb',
+          icon: 'pwm',
+          title: 'USB TYPE-B',
+          body: 'Supplies 5V regulated power & USB serial telemetry.',
+          target: workbench.calloutTargets["USB"] || new THREE.Vector3(-14.0, 2.8, -8.6),
+          slot: 'tl'
+        },
+        {
           id: 'mcu',
           icon: 'chip',
           title: 'ATMEGA328P',
           body: '8-bit AVR microcontroller running at 16 MHz.',
-          target: workbench.calloutTargets["MCU"] || new THREE.Vector3(-8.8, 1.2, -0.6),
-          offsetX: 60,
-          offsetY: -70
+          target: workbench.calloutTargets["MCU"] || new THREE.Vector3(-9.0, 1.5, 3.0),
+          slot: 'tc'
         },
         {
           id: 'd13',
           icon: 'led',
           title: 'PIN 13 (L LED)',
           body: 'Built-in SMD LED driven directly by pin 13.',
-          target: workbench.pinPositions["Uno.D13"],
-          offsetX: -240,
-          offsetY: -40
-        },
-        {
-          id: 'usb',
-          icon: 'pwm',
-          title: 'USB TYPE-B',
-          body: 'Supplies 5V regulated power & USB serial telemetry.',
-          target: new THREE.Vector3(-12.8, 1.4, -6.0),
-          offsetX: -240,
-          offsetY: -90
+          target: workbench.calloutTargets["L_LED"] || workbench.pinPositions["Uno.D13"],
+          slot: 'bl'
         }
       ];
     } else if (currentLesson.id === 2) {
@@ -717,17 +710,15 @@ document.addEventListener('DOMContentLoaded', () => {
           title: '220 Ω RESISTOR',
           body: 'Current limiter drops 3.0V at 13.6 mA.',
           target: workbench.calloutTargets["RES"] || workbench.getBreadboardHole(12, 'b'),
-          offsetX: 75,
-          offsetY: -75
+          slot: 'tr'
         },
         {
           id: 'led',
           icon: 'led',
           title: 'LED',
-          body: 'Discrete 5mm LED diode emits light when pin 13 is HIGH.',
-          target: workbench.calloutTargets["LED"] || workbench.getBreadboardHole(14.5, 'c'),
-          offsetX: 85,
-          offsetY: 10
+          body: 'Discrete 5mm LED emits light when pin 13 is HIGH.',
+          target: workbench.calloutTargets["LED"] || workbench.getBreadboardHole(15, 'd'),
+          slot: 'br'
         },
         {
           id: 'd13',
@@ -735,8 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN 13',
           body: 'Outputs HIGH (5V) and LOW (0V) pulses.',
           target: workbench.pinPositions["Uno.D13"],
-          offsetX: -220,
-          offsetY: -45
+          slot: 'tl'
         }
       ];
     } else if (currentLesson.id === 3) {
@@ -746,27 +736,24 @@ document.addEventListener('DOMContentLoaded', () => {
           icon: 'chip',
           title: 'TACTILE BUTTON',
           body: 'Press and hold to pull pin D2 to Ground.',
-          target: workbench.calloutTargets["BTN"] || workbench.pinPositions["Breadboard.Button_Pin1"],
-          offsetX: 80,
-          offsetY: -70
+          target: workbench.calloutTargets["BTN"] || workbench.getBreadboardHole(9, 'c'),
+          slot: 'tr'
         },
         {
           id: 'd2',
           icon: 'wave',
           title: 'PIN 2',
-          body: 'Reads HIGH when open, LOW when pressed (INPUT_PULLUP).',
+          body: 'Reads HIGH when open, LOW when pressed.',
           target: workbench.pinPositions["Uno.D2"],
-          offsetX: -240,
-          offsetY: 20
+          slot: 'bl'
         },
         {
           id: 'led',
           icon: 'led',
           title: 'LED',
           body: 'Illuminates when ATmega detects button pressed.',
-          target: workbench.calloutTargets["LED"] || workbench.pinPositions["Breadboard.LED_Anode"],
-          offsetX: 80,
-          offsetY: 20
+          target: workbench.calloutTargets["LED"] || workbench.getBreadboardHole(19, 'd'),
+          slot: 'br'
         }
       ];
     } else if (currentLesson.id === 5) {
@@ -776,9 +763,8 @@ document.addEventListener('DOMContentLoaded', () => {
           icon: 'bulb',
           title: 'RGB LED',
           body: 'Three colours in one lens — click it to mix.',
-          target: workbench.calloutTargets["RGB"] || workbench.getBreadboardHole(16.5, 'd'),
-          offsetX: 85,
-          offsetY: -75
+          target: workbench.calloutTargets["RGB"] || workbench.getBreadboardHole(16.5, 'e'),
+          slot: 'tr'
         },
         {
           id: 'resistors',
@@ -786,8 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: '3 RESISTORS',
           body: '220 Ω on each colour keeps the current safe.',
           target: workbench.calloutTargets["RGB_RESISTORS"] || workbench.getBreadboardHole(19, 'b'),
-          offsetX: 85,
-          offsetY: 20
+          slot: 'br'
         },
         {
           id: 'pins',
@@ -795,8 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PINS ~9 ~10 ~11',
           body: 'One PWM pin for each colour.',
           target: workbench.pinPositions["Uno.D10"] || workbench.pinPositions["Uno.D9"],
-          offsetX: -210,
-          offsetY: -55
+          slot: 'tl'
         },
         {
           id: 'gnd',
@@ -804,8 +788,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'GND',
           body: 'The longest leg is the shared ground.',
           target: workbench.pinPositions["Uno.GND_DIG"] || workbench.pinPositions["Uno.GND"],
-          offsetX: -195,
-          offsetY: 25
+          slot: 'bl'
         }
       ];
     } else if (currentLesson.id === 6) {
@@ -815,18 +798,16 @@ document.addEventListener('DOMContentLoaded', () => {
           icon: 'wave',
           title: 'LIGHT SENSOR',
           body: 'Less resistance the more light falls on it.',
-          target: workbench.calloutTargets["LDR"] || workbench.getBreadboardHole(12, 'c'),
-          offsetX: 80,
-          offsetY: -70
+          target: workbench.calloutTargets["LDR"] || workbench.getBreadboardHole(10, 'd'),
+          slot: 'tr'
         },
         {
           id: 'led',
           icon: 'led',
           title: 'NIGHT LIGHT',
           body: 'Comes on when the reading says “dark”.',
-          target: workbench.calloutTargets["LED"] || workbench.getBreadboardHole(18.5, 'c'),
-          offsetX: 80,
-          offsetY: 20
+          target: workbench.calloutTargets["LED"] || workbench.getBreadboardHole(21, 'd'),
+          slot: 'br'
         },
         {
           id: 'a0',
@@ -834,8 +815,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN A0',
           body: 'Reads the voltage divider between sensor & 10 kΩ.',
           target: workbench.pinPositions["Uno.A0"],
-          offsetX: -240,
-          offsetY: 20
+          slot: 'bl'
         }
       ];
     } else if (currentLesson.id === 8 || currentLesson.id === 9) {
@@ -846,8 +826,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIEZO BUZZER',
           body: 'Clicks every time its pin flips to make sound.',
           target: workbench.calloutTargets["BUZZER"] || workbench.getBreadboardHole(7, 'c'),
-          offsetX: 80,
-          offsetY: -60
+          slot: 'tr'
         },
         {
           id: 'd8',
@@ -855,8 +834,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN 8',
           body: 'tone() toggles it at the exact musical pitch.',
           target: workbench.pinPositions["Uno.D8"],
-          offsetX: -240,
-          offsetY: 20
+          slot: 'bl'
         }
       ];
     } else if (currentLesson.id === 10) {
@@ -867,8 +845,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'DC MOTOR',
           body: 'Spins faster with more PWM pulses.',
           target: workbench.getBreadboardHole(15, 'c'),
-          offsetX: 80,
-          offsetY: -65
+          slot: 'tr'
         },
         {
           id: 'd6',
@@ -876,8 +853,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN ~6 (PWM)',
           body: 'Drives the transistor base switch.',
           target: workbench.pinPositions["Uno.D6"] || workbench.pinPositions["Uno.D9"],
-          offsetX: -220,
-          offsetY: 20
+          slot: 'bl'
         }
       ];
     } else if (currentLesson.id === 11) {
@@ -888,8 +864,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'TMP36 SENSOR',
           body: 'Voltage climbs 10 mV for every degree Celsius.',
           target: workbench.getBreadboardHole(11, 'c'),
-          offsetX: 80,
-          offsetY: -70
+          slot: 'tr'
         },
         {
           id: 'a0',
@@ -897,8 +872,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN A0',
           body: 'Reads the sensor voltage: 0.5V = 0°C.',
           target: workbench.pinPositions["Uno.A0"],
-          offsetX: -240,
-          offsetY: 20
+          slot: 'bl'
         }
       ];
     } else if (currentLesson.id === 12) {
@@ -909,8 +883,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'SG90 SERVO',
           body: 'Rotates shaft to exact programmed angle.',
           target: workbench.getBreadboardHole(12, 'c'),
-          offsetX: 80,
-          offsetY: -65
+          slot: 'tr'
         },
         {
           id: 'd9',
@@ -918,8 +891,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN ~9 (SIGNAL)',
           body: 'Pulse width sets the angle (1–2 ms).',
           target: workbench.pinPositions["Uno.D9"],
-          offsetX: -220,
-          offsetY: 20
+          slot: 'bl'
         }
       ];
     } else if (currentLesson.id === 7) {
@@ -930,8 +902,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'HC-SR04 SENSOR',
           body: 'Emits 40 kHz ultrasonic pings and measures echo time.',
           target: workbench.calloutTargets["SONAR"] || workbench.getBreadboardHole(11, 'c'),
-          offsetX: 85,
-          offsetY: -75
+          slot: 'tr'
         },
         {
           id: 'trig',
@@ -939,8 +910,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN 9 (TRIG)',
           body: '10 µs pulse triggers the acoustic ping.',
           target: workbench.pinPositions["Uno.D9"],
-          offsetX: -260,
-          offsetY: 30
+          slot: 'tl'
         },
         {
           id: 'echo',
@@ -948,8 +918,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'PIN 10 (ECHO)',
           body: 'pulseIn() times sound round-trip (58 µs/cm).',
           target: workbench.pinPositions["Uno.D10"] || workbench.pinPositions["Uno.D9"],
-          offsetX: -190,
-          offsetY: 85
+          slot: 'bl'
         }
       ];
     } else {
@@ -960,8 +929,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: currentLesson.title.replace(/^[0-9]+\.\s*/, '').toUpperCase(),
           body: currentLesson.subtitle || 'Active sensor module connected to Arduino.',
           target: workbench.calloutTargets["LED"] || workbench.calloutTargets["POT"] || workbench.getBreadboardHole(15, 'c'),
-          offsetX: 80,
-          offsetY: -60
+          slot: 'tr'
         },
         {
           id: 'a0',
@@ -969,8 +937,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: 'SIGNAL PIN',
           body: 'Reads sensor telemetry voltage.',
           target: workbench.pinPositions["Uno.A0"] || workbench.pinPositions["Uno.D9"],
-          offsetX: -240,
-          offsetY: 20
+          slot: 'bl'
         }
       ];
     }
@@ -978,30 +945,36 @@ document.addEventListener('DOMContentLoaded', () => {
     let cardsHtml = '';
     let linesHtml = '';
     const placedCards = [];
+    const cardW = 212;
+    const cardH = 60;
+    const slotCoords = {
+      tl: { x: 14, y: 12 },
+      tc: { x: Math.max(242, Math.round(w * 0.34)), y: 12 },
+      ml: { x: 14, y: Math.max(84, Math.round(h * 0.42) - 30) },
+      bl: { x: 14, y: Math.max(150, h - cardH - 68) },
+      tr: { x: Math.max(16, w - cardW - 14), y: 12 },
+      mr: { x: Math.max(16, w - cardW - 14), y: Math.max(84, Math.round(h * 0.42) - 30) },
+      br: { x: Math.max(16, w - cardW - 14), y: Math.max(150, h - cardH - 68) }
+    };
 
     for (let c of calloutDefs) {
       const pos = projectToScreen(c.target);
       if (!pos || !pos.visible) continue;
 
-      const cardW = 240;
-      const cardH = 68;
-      let cardX = Math.max(16, Math.min(w - cardW - 20, pos.x + c.offsetX));
-      let cardY = Math.max(16, Math.min(h - cardH - 64, pos.y + c.offsetY));
+      const s = slotCoords[c.slot] || { x: pos.x + (c.offsetX || 60), y: pos.y + (c.offsetY || -50) };
+      let cardX = Math.max(12, Math.min(w - cardW - 12, s.x));
+      let cardY = Math.max(12, Math.min(h - cardH - 66, s.y));
 
-      // Intelligent collision avoidance between adjacent cards
+      // Collision avoidance between adjacent cards
       for (const placed of placedCards) {
-        const overlapX = Math.abs(cardX - placed.x) < (cardW + 14);
+        const overlapX = Math.abs(cardX - placed.x) < (cardW + 10);
         const overlapY = Math.abs(cardY - placed.y) < (cardH + 10);
         if (overlapX && overlapY) {
-          if (c.offsetX >= 0) {
-            cardY = placed.y + cardH + 12;
-          } else {
-            cardX = placed.x + cardW + 14;
-          }
+          cardY = (placed.y < h * 0.5) ? placed.y + cardH + 10 : placed.y - cardH - 10;
         }
       }
-      cardX = Math.max(16, Math.min(w - cardW - 20, cardX));
-      cardY = Math.max(16, Math.min(h - cardH - 64, cardY));
+      cardX = Math.max(12, Math.min(w - cardW - 12, cardX));
+      cardY = Math.max(12, Math.min(h - cardH - 66, cardY));
       placedCards.push({ id: c.id, x: cardX, y: cardY });
 
       cardsHtml += `
