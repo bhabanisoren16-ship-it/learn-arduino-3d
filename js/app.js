@@ -945,16 +945,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let cardsHtml = '';
     let linesHtml = '';
     const placedCards = [];
-    const cardW = 212;
-    const cardH = 60;
+    const isMobile = w < 640;
+    const cardW = isMobile ? 148 : 212;
+    const cardH = isMobile ? 40 : 60;
+    const studioToolsEl = document.querySelector('.studio-tools-floating');
+    const toolsVisible = studioToolsEl && studioToolsEl.offsetParent !== null && studioToolsEl.getBoundingClientRect().height > 0;
+    const topLeftY = toolsVisible ? (isMobile ? 54 : 66) : 18;
+    const topCenterY = (toolsVisible && w < 960) ? (isMobile ? 54 : 66) : 18;
+
     const slotCoords = {
-      tl: { x: 18, y: 18 },
-      tc: { x: Math.max(248, Math.round(w * 0.34)), y: 18 },
-      ml: { x: 18, y: Math.max(92, Math.round(h * 0.42) - 30) },
-      bl: { x: 18, y: Math.max(156, h - cardH - 72) },
-      tr: { x: Math.max(18, w - cardW - 18), y: 18 },
-      mr: { x: Math.max(18, w - cardW - 18), y: Math.max(92, Math.round(h * 0.42) - 30) },
-      br: { x: Math.max(18, w - cardW - 18), y: Math.max(156, h - cardH - 72) }
+      tl: { x: isMobile ? 8 : 18, y: topLeftY },
+      tc: { x: Math.max(isMobile ? 164 : 248, Math.round(w * 0.34)), y: topCenterY },
+      ml: { x: isMobile ? 8 : 18, y: Math.max(92, Math.round(h * 0.42) - 30) },
+      bl: { x: isMobile ? 8 : 18, y: Math.max(120, h - cardH - (isMobile ? 56 : 72)) },
+      tr: { x: Math.max(12, w - cardW - (isMobile ? 8 : 18)), y: isMobile ? 54 : 18 },
+      mr: { x: Math.max(12, w - cardW - (isMobile ? 8 : 18)), y: Math.max(92, Math.round(h * 0.42) - 30) },
+      br: { x: Math.max(12, w - cardW - (isMobile ? 8 : 18)), y: Math.max(120, h - cardH - (isMobile ? 56 : 72)) }
     };
 
     for (let c of calloutDefs) {
@@ -962,19 +968,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!pos || !pos.visible) continue;
 
       const s = slotCoords[c.slot] || { x: pos.x + (c.offsetX || 60), y: pos.y + (c.offsetY || -50) };
-      let cardX = Math.max(16, Math.min(w - cardW - 16, s.x));
-      let cardY = Math.max(18, Math.min(h - cardH - 70, s.y));
+      let cardX = Math.max(8, Math.min(w - cardW - 8, s.x));
+      let cardY = Math.max(12, Math.min(h - cardH - (isMobile ? 52 : 70), s.y));
 
       // Collision avoidance between adjacent cards
       for (const placed of placedCards) {
-        const overlapX = Math.abs(cardX - placed.x) < (cardW + 10);
-        const overlapY = Math.abs(cardY - placed.y) < (cardH + 10);
+        const overlapX = Math.abs(cardX - placed.x) < (cardW + 8);
+        const overlapY = Math.abs(cardY - placed.y) < (cardH + 8);
         if (overlapX && overlapY) {
-          cardY = (placed.y < h * 0.5) ? placed.y + cardH + 10 : placed.y - cardH - 10;
+          cardY = (placed.y < h * 0.5) ? placed.y + cardH + 8 : placed.y - cardH - 8;
         }
       }
-      cardX = Math.max(16, Math.min(w - cardW - 16, cardX));
-      cardY = Math.max(18, Math.min(h - cardH - 70, cardY));
+      cardX = Math.max(8, Math.min(w - cardW - 8, cardX));
+      cardY = Math.max(12, Math.min(h - cardH - (isMobile ? 52 : 70), cardY));
       placedCards.push({ id: c.id, x: cardX, y: cardY });
 
       cardsHtml += `

@@ -52,9 +52,11 @@ class Arduino3DWorkbench {
     this.scene = new THREE.Scene();
     this.scene.background = null;
 
-    // 2. Camera setup - Bold Hero Macro Perspective (Big, imposing hardware fill)
+    // 2. Camera setup - Bold Hero Macro Perspective (aspect-aware for mobile & desktop)
+    const aspect = width / (height || 1);
+    const mobileScale = aspect < 1.25 ? Math.min(1.55, 1.25 / Math.max(0.65, aspect)) : 1.0;
     this.camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 1000);
-    this.camera.position.set(-1.0, 24.5, 26.8);
+    this.camera.position.set(-1.0 * mobileScale, 24.5 * mobileScale, 26.8 * mobileScale);
     this.camera.lookAt(0.2, 0.8, -0.2);
 
     // 3. WebGL Renderer with High-Precision Soft Shadows & Filmic Tone Mapping
@@ -292,16 +294,18 @@ class Arduino3DWorkbench {
       const skyMat = new THREE.MeshBasicMaterial({ color: this.c(0x4f5a70), side: THREE.BackSide });
       envScene.add(new THREE.Mesh(skyGeo, skyMat));
 
-      // Gradient Studio Softbox Texture for photorealistic reflections on LED glass, steel & PCB traces
-      const makeSoftboxTex = (innerHex, outerHex) => {
+      // Opaque Gradient Studio Softbox Texture (Three.js r128 PMREMGenerator corrupts RGBE alpha if transparent:true!)
+      const makeSoftboxTex = (innerHex, midHex) => {
         const c = document.createElement('canvas');
         c.width = 256;
         c.height = 256;
         const ctx = c.getContext('2d');
-        const grad = ctx.createRadialGradient(128, 128, 16, 128, 128, 128);
+        ctx.fillStyle = '#4f5a70';
+        ctx.fillRect(0, 0, 256, 256);
+        const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
         grad.addColorStop(0, innerHex);
-        grad.addColorStop(0.65, outerHex);
-        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.55, midHex);
+        grad.addColorStop(1, '#4f5a70');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 256, 256);
         return new THREE.CanvasTexture(c);
@@ -309,7 +313,7 @@ class Arduino3DWorkbench {
 
       const p1 = new THREE.Mesh(
         new THREE.PlaneGeometry(54, 54),
-        new THREE.MeshBasicMaterial({ map: makeSoftboxTex('#fff7e8', 'rgba(255,232,196,0.35)'), transparent: true, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ map: makeSoftboxTex('#fff7e8', '#b7aa9d'), side: THREE.DoubleSide })
       );
       p1.position.set(-48, 52, 42);
       p1.lookAt(0, 0, 0);
@@ -317,7 +321,7 @@ class Arduino3DWorkbench {
 
       const p2 = new THREE.Mesh(
         new THREE.PlaneGeometry(46, 46),
-        new THREE.MeshBasicMaterial({ map: makeSoftboxTex('#bfdbfe', 'rgba(96,165,250,0.28)'), transparent: true, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ map: makeSoftboxTex('#bfdbfe', '#6e8bb8'), side: THREE.DoubleSide })
       );
       p2.position.set(52, 34, -40);
       p2.lookAt(0, 0, 0);
@@ -325,7 +329,7 @@ class Arduino3DWorkbench {
 
       const p3 = new THREE.Mesh(
         new THREE.PlaneGeometry(60, 18),
-        new THREE.MeshBasicMaterial({ map: makeSoftboxTex('#ffffff', 'rgba(226,232,240,0.4)'), transparent: true, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ map: makeSoftboxTex('#ffffff', '#94a3b8'), side: THREE.DoubleSide })
       );
       p3.position.set(-12, 74, -18);
       p3.lookAt(0, 0, 0);
@@ -3386,8 +3390,12 @@ buildBreadboard() {
 
   resetCamera() {
     if (this.controls) {
+      const width = this.container ? this.container.clientWidth : 900;
+      const height = this.container ? this.container.clientHeight : 600;
+      const aspect = width / (height || 1);
+      const mobileScale = aspect < 1.25 ? Math.min(1.55, 1.25 / Math.max(0.65, aspect)) : 1.0;
       this.controls.reset();
-      this.camera.position.set(-1.0, 24.5, 26.8);
+      this.camera.position.set(-1.0 * mobileScale, 24.5 * mobileScale, 26.8 * mobileScale);
       this.controls.target.set(0.2, 0.8, -0.2);
       this.controls.update();
     }
@@ -3494,6 +3502,7 @@ buildBreadboard() {
     if (!this.container || !this.renderer || !this.camera) return;
     const width = this.container.clientWidth;
     const height = this.container.clientHeight;
+    if (width === 0 || height === 0) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);

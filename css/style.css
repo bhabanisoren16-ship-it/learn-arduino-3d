@@ -1537,3 +1537,191 @@ body {
   padding: 1px 6px;
   font-size: 12px;
 }
+
+/* =========================================================================
+   RESPONSIVE TABLET & MOBILE VIEWPORT FIXES
+   ========================================================================= */
+
+@media (max-width: 1120px) {
+  .right-side-panel {
+    width: 380px;
+    padding: 8px 10px;
+  }
+  .callout {
+    max-width: 185px;
+    padding: 7px 9px;
+  }
+  .callout-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .callout-text h3 {
+    font-size: 12.5px;
+    line-height: 15px;
+  }
+  .callout-text p {
+    font-size: 11.5px;
+    line-height: 14px;
+  }
+}
+
+@media (max-width: 860px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .app-header {
+    height: auto;
+    min-height: 52px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand-logo {
+    width: 44px;
+    height: 24px;
+  }
+  .brand-text h1 {
+    font-size: 1.05rem;
+  }
+  .brand-text p {
+    display: none;
+  }
+
+  .app-body-layout {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sidebar,
+  .sidebar.rail-collapsed {
+    width: 100%;
+    height: 48px;
+    flex-direction: row;
+    justify-content: center;
+    padding: 4px 10px;
+    border-right: none;
+    border-bottom: 1.5px solid var(--line-soft);
+    background: linear-gradient(180deg, #e7d9c6 0%, var(--sidebar) 100%);
+  }
+  .side-toggle {
+    display: none;
+  }
+  .side-nav,
+  .sidebar.rail-collapsed .side-nav {
+    flex-direction: row;
+    margin-top: 0;
+    gap: 10px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .side-nav li {
+    width: 36px;
+    height: 36px;
+  }
+
+  .stage {
+    width: 100%;
+    height: 52vh;
+    min-height: 330px;
+    max-height: 460px;
+    flex: none;
+  }
+
+  .studio-tools-floating {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    max-width: calc(100% - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px 5px;
+    gap: 2px;
+  }
+  .studio-tools-floating::-webkit-scrollbar {
+    display: none;
+  }
+  .studio-tool-btn, .studio-action-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .viewbar {
+    bottom: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .viewbar button {
+    width: 30px;
+    height: 30px;
+  }
+  .viewbar button svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .right-side-panel {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    padding: 10px;
+    gap: 10px;
+  }
+  .info-card {
+    min-height: 260px;
+  }
+  .tabs {
+    gap: 14px;
+    padding-inline-start: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  .lessons {
+    height: auto;
+    padding: 8px 10px;
+  }
+  .lesson-card-pill {
+    min-width: 138px;
+    height: 42px;
+    padding: 4px 8px;
+  }
+
+  .modal-overlay {
+    padding: 0.75rem;
+  }
+  .modal-dialog {
+    max-height: 90vh;
+  }
+}
+
+@media (max-width: 580px) {
+  .clock {
+    display: none;
+  }
+  .callout {
+    max-width: 146px;
+    padding: 5px 8px;
+    gap: 6px;
+    border-radius: 7px;
+  }
+  .callout-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .callout-text h3 {
+    font-size: 11px;
+    line-height: 13px;
+  }
+  .callout-text p {
+    display: none;
+  }
+}
